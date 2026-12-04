@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
     // corps de requête d'une fonction Vercel : au-delà, Vercel répond 413 avant
     // Next. L'avatar passe par l'API better-auth, pas par une Server Action.
     serverActions: { bodySizeLimit: "4.5mb" },
+    agentUpgrade: "security",
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
