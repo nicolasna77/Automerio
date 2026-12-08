@@ -15,6 +15,7 @@ import { previousDayKey } from "@/lib/day-label";
 import { unwrap } from "@/lib/action-result";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { CONVERSATION_LIMIT, FILTERED_CONVERSATION_LIMIT, MAX_REPLY_LENGTH } from "@/lib/conversation-limits";
+import { LIST_MAX, LIST_STEP } from "@/lib/list-limit";
 import type { ConversationDay, ConversationView, MessageAuthor } from "@/lib/conversations";
 import {
   handBackConversation,
@@ -96,6 +97,9 @@ export function ConversationInbox({
   const [days, setDays] = useState(initialDays);
   const [day, setDay] = useState<string>(ALL_DAYS);
   const [filtering, setFiltering] = useState(false);
+  // Taille demandée par « Afficher plus » ; null = taille par défaut.
+  const [requestedLimit, setRequestedLimit] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(initialConversations[0]?.id ?? null);
   // Sur mobile, la liste et la conversation s'affichent l'une après l'autre.
   const [mobileView, setMobileView] = useState<"list" | "thread">("list");
@@ -108,14 +112,28 @@ export function ConversationInbox({
   // partie avant ne doit pas le remplacer par un état plus ancien.
   const updateGeneration = useRef(0);
 
+  // Une action renvoie la liste à sa taille par défaut : on n'en reprend que
+  // les conversations reçues, pour ne pas perdre celles chargées par
+  // « Afficher plus ». L'actualisation suivante remet l'ordre exact.
   function applyActionResult(next: ConversationView[]) {
     updateGeneration.current += 1;
-    setConversations(next);
+    setConversations((current) => {
+      const updated = new Map(next.map((conversation) => [conversation.id, conversation]));
+      const known = new Set(current.map((conversation) => conversation.id));
+      return [
+        ...next.filter((conversation) => !known.has(conversation.id)),
+        ...current.map((conversation) => updated.get(conversation.id) ?? conversation),
+      ].toSorted((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
+    });
   }
 
   useEffect(() => {
     let cancelled = false;
-    const url = `/api/client-services/${clientServiceId}/conversations${dayParam ? `?day=${dayParam}` : ""}`;
+    const params = new URLSearchParams();
+    if (dayParam) params.set("day", dayParam);
+    if (requestedLimit !== null) params.set("limit", String(requestedLimit));
+    const search = params.toString();
+    const url = `/api/client-services/${clientServiceId}/conversations${search ? `?${search}` : ""}`;
     async function poll() {
       const generation = updateGeneration.current;
       try {
@@ -130,7 +148,10 @@ export function ConversationInbox({
         // Réseau momentanément indisponible : le prochain passage réessaie.
         return false;
       } finally {
-        if (!cancelled) setFiltering(false);
+        if (!cancelled) {
+          setFiltering(false);
+          setLoadingMore(false);
+        }
       }
     }
     // Au changement de jour, la liste se recharge tout de suite.
@@ -141,17 +162,25 @@ export function ConversationInbox({
       cancelled = true;
       stopPolling();
     };
-  }, [clientServiceId, dayParam]);
+  }, [clientServiceId, dayParam, requestedLimit]);
 
   function changeDay(next: string) {
     if (next === day) return;
     setFiltering(true);
+    setRequestedLimit(null);
     setDay(next);
     setMobileView("list");
   }
 
-  const limit = day === ALL_DAYS ? CONVERSATION_LIMIT : FILTERED_CONVERSATION_LIMIT;
-  const truncated = conversations.length >= limit;
+  const limit = requestedLimit ?? (day === ALL_DAYS ? CONVERSATION_LIMIT : FILTERED_CONVERSATION_LIMIT);
+  const hasMore = conversations.length >= limit;
+  // Taille maximale atteinte : seul le filtre par jour remonte plus loin.
+  const truncated = hasMore && limit >= LIST_MAX;
+
+  function showMore() {
+    setLoadingMore(true);
+    setRequestedLimit(Math.max(limit, conversations.length) + LIST_STEP);
+  }
 
   // Si la conversation ouverte sort du filtre, la première de la liste prend sa place.
   const selected = conversations.find((c) => c.id === selectedId) ?? conversations[0] ?? null;
@@ -301,6 +330,13 @@ export function ConversationInbox({
                 );
               })}
             </ul>
+            {hasMore && !truncated && (
+              <div className="flex justify-center border-t border-border p-3">
+                <Button type="button" variant="outline" size="sm" loading={loadingMore} onClick={showMore}>
+                  {t("showMore")}
+                </Button>
+              </div>
+            )}
           </nav>
 
           <section
