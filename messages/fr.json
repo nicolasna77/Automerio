@@ -1804,7 +1804,7 @@
         "eventsTitle": "Ce qui est envoyé",
         "eventCall": ": appel terminé, avec le motif, le résumé, la suite à donner et l'urgence.",
         "eventBooking": ": rendez-vous, commande, message ou demande de devis enregistrés.",
-        "eventBookingChange": ": rendez-vous annulé ou déplacé par l'appelant au téléphone.",
+        "eventBookingChange": ": rendez-vous annulé ou déplacé, par l'appelant au téléphone ou par vous depuis le calendrier.",
         "signatureHelp": "Chaque envoi porte les en-têtes X-Automerio-Timestamp et X-Automerio-Signature (HMAC SHA-256 de « horodatage.corps » avec votre secret)."
       },
       "billing": {
