@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { getPriceFormatter } from "@/lib/price-format-server";
-import { MessageSquareText, PhoneCall, Wallet, Zap } from "lucide-react";
 import { StatStrip, type Stat } from "@/components/stat-strip";
 import { db } from "@/lib/db";
 import { formatEuroAmount, MESSAGING_SERVICE_SLUGS, TELEPHONY_SERVICE_SLUGS } from "@/lib/catalog";
@@ -52,13 +51,11 @@ export async function OverviewStats({ organizationId }: { organizationId: string
 
   const stats: Stat[] = [
     {
-      icon: Zap,
       label: t("activeServices"),
       value: String(activeServices.length),
       note: settingUpNote,
     },
     {
-      icon: Wallet,
       label: t("monthlySpend"),
       value: formatEuroAmount(monthlySpendCents),
       unit: t("perMonthUnit"),
@@ -72,10 +69,10 @@ export async function OverviewStats({ organizationId }: { organizationId: string
     // L'activité des solutions que le client a vraiment : appels pour la
     // téléphonie, réponses envoyées pour les messageries.
     ...(hasTelephony || callsThisMonth > 0
-      ? [{ icon: PhoneCall, label: t("callsThisMonth"), value: String(callsThisMonth), note: null }]
+      ? [{ label: t("callsThisMonth"), value: String(callsThisMonth), note: null }]
       : []),
     ...(hasMessaging || repliesThisMonth > 0
-      ? [{ icon: MessageSquareText, label: t("repliesThisMonth"), value: String(repliesThisMonth), note: null }]
+      ? [{ label: t("repliesThisMonth"), value: String(repliesThisMonth), note: null }]
       : []),
   ];
 

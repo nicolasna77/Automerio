@@ -179,8 +179,6 @@
       "signup": "Créer mon compte",
       "howItWorks": "Voir comment ça fonctionne",
       "hearDemo": "Recevoir un appel de démonstration",
-      "badge": "Nouveau : confirmation et rappel par SMS pour vos clients",
-      "badgeWaitlist": "Lancement bientôt : rejoignez la liste d'attente",
       "activity": {
         "title": "Ce matin",
         "call": {
@@ -984,7 +982,7 @@
       "invalidHours": "« {label} » : une heure de fermeture vient avant l'ouverture.",
       "promoCheckFailed": "La vérification du code a échoué. Réessayez.",
       "keepNumber": {
-        "title": "Vous gardez votre numéro actuel.",
+        "title": "Vous gardez votre numéro actuel",
         "body": "Un numéro dédié à l'IA vous est attribué, et un simple renvoi d'appel, gratuit et réversible, y dirige vos clients une fois la solution active."
       },
       "overage": "Au-delà de ce quota, la consommation est facturée au tarif de dépassement. L'acheter à l'avance revient moins cher.",

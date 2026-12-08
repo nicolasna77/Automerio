@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
 import { unwrap } from "@/lib/action-result";
 import { toast } from "@/lib/toast";
 import type { MarketingChannel } from "@prisma/client";
@@ -81,7 +80,6 @@ export function GeneratePanel() {
         </div>
 
         <Button onClick={handleGenerate} disabled={pending} className="sm:mb-0">
-          <Sparkles data-icon="inline-start" />
           {pending ? t("generating") : t("generate")}
         </Button>
       </CardContent>
