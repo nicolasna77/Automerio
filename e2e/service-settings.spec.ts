@@ -24,18 +24,18 @@ test.afterEach(async () => {
 });
 
 // Les réglages sont rangés par onglets : ouvre celui qui contient le champ,
-// repéré par sa clé (identifiant du sélecteur, cible de son libellé).
+// repéré par son libellé (`<clé>-label`), puis la liste du même bloc.
 async function openTabWith(page: Page, key: string) {
-  const field = page.locator(`[id="${key}"]`);
+  const label = page.locator(`label[id="${key}-label"]`);
   const tabs = page.getByRole("tab");
   const count = await tabs.count();
   for (let i = 0; i < count; i++) {
     await tabs.nth(i).click();
-    const shown = await field
+    const shown = await label
       .waitFor({ state: "visible", timeout: 1_000 })
       .then(() => true)
       .catch(() => false);
-    if (shown) return field;
+    if (shown) return page.locator(`div:has(> div > label[id="${key}-label"])`).getByRole("combobox");
   }
   throw new Error(`Aucun onglet ne contient le réglage « ${key} »`);
 }
