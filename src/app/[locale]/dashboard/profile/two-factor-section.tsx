@@ -66,8 +66,10 @@ export function TwoFactorSection({
 
     startTransition(async () => {
       if (step.mode === "enable") {
-        const { data, error } = await authClient.twoFactor.enable(credentials);
-        if (error || !data) {
+        // Application d'authentification (TOTP) : better-auth 1.7 renvoie la
+        // méthode, et le QR code n'existe que pour celle-ci.
+        const { data, error } = await authClient.twoFactor.enable({ ...credentials, method: "totp" });
+        if (error || !data || data.method !== "totp") {
           if (error?.status === 400 || error?.status === 401) showFieldError("two-factor-password", t("wrongPassword"));
           else toast.error(t("enableFailed"));
           return;
