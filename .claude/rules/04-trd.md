@@ -22,6 +22,7 @@ explicite, jamais en cours de route.
 | Traduction | **next-intl** (français par défaut) | Aucun texte en dur |
 | Tests | **Vitest** (unitaires), **Playwright** (bout en bout) | CI GitHub |
 | Hébergement | **Vercel** (Fluid Compute, cron, Analytics, Speed Insights) | Déploiement et previews par PR |
+| Vidéo de présentation | **Remotion** (dossier `video/`, ses propres dépendances, hors de l'application et de son build) | Film animé aux couleurs et polices du produit ; `npm run render` dans `video/` |
 
 ## Services externes et limites
 
