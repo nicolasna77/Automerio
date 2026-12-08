@@ -141,6 +141,15 @@ export function isGoogleSignInConfigured(source: Source = process.env): boolean 
   );
 }
 
+// Nom d'expéditeur alphanumérique des SMS : 3 à 11 caractères, lettres sans
+// accent, chiffres et espaces, au moins une lettre (règle des opérateurs
+// français et de Twilio). Hors de cette règle, aucun SMS ne part.
+const SMS_SENDER_PATTERN = /^(?=.*[A-Za-z])[A-Za-z0-9 ]{3,11}$/;
+
+export function isValidSmsSender(value: string): boolean {
+  return SMS_SENDER_PATTERN.test(value.trim());
+}
+
 export function isProduction(source: Source): boolean {
   return source.VERCEL_ENV === "production";
 }
@@ -165,7 +174,18 @@ export function inspectEnv(source: Source): EnvReport {
   }
 
   const warnings: string[] = [];
+  const smsSender = read(source, "TWILIO_SMS_SENDER");
+  if (smsSender !== null && !isValidSmsSender(smsSender)) {
+    warnings.push(
+      `TWILIO_SMS_SENDER (« ${smsSender.trim()} ») n'est pas un nom d'expéditeur valide : 3 à 11 caractères, lettres sans accent, chiffres ou espaces. Aucun SMS ne part (confirmation, rappel, alerte urgente, appel manqué).`
+    );
+  }
   if (isProduction(source)) {
+    if (smsSender === null && read(source, "TWILIO_ACCOUNT_SID") !== null) {
+      warnings.push(
+        "TWILIO_SMS_SENDER est manquante alors que la téléphonie est configurée : aucun SMS ne part (confirmation, rappel, alerte urgente, appel manqué)."
+      );
+    }
     for (const { name, reason } of PRODUCTION_REQUIRED) {
       if (read(source, name) === null) {
         problems.push(`${name} est manquante en production : ${reason}`);

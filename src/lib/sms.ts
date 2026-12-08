@@ -1,15 +1,12 @@
 import { normalizeFrenchPhone } from "@/lib/demo-call";
 import { sendTwilioSms } from "@/lib/twilio";
-
-// Nom d'expéditeur alphanumérique : 3 à 11 caractères, au moins une lettre
-// (règle des opérateurs français et de Twilio).
-const SENDER_PATTERN = /^(?=.*[A-Za-z])[A-Za-z0-9 ]{3,11}$/;
+import { isValidSmsSender } from "@/lib/env";
 
 export const SMS_MAX_LENGTH = 320;
 
 export function smsSender(): string | null {
   const sender = process.env.TWILIO_SMS_SENDER?.trim();
-  return sender && SENDER_PATTERN.test(sender) ? sender : null;
+  return sender && isValidSmsSender(sender) ? sender : null;
 }
 
 // Un nom d'expéditeur alphanumérique ne reçoit pas de réponse et n'atteint
@@ -25,8 +22,15 @@ export function smsRecipient(phone: string | null | undefined): string | null {
 // accepté le message.
 export async function sendSms(to: string | null | undefined, body: string): Promise<boolean> {
   const sender = smsSender();
+  if (!sender) {
+    // Configuration manquante ou invalide (voir src/lib/env.ts) : on le dit,
+    // sinon le client croit ses SMS partis.
+    console.warn("[sms] non envoyé : TWILIO_SMS_SENDER absente ou invalide.");
+    return false;
+  }
+  // Un fixe ou un numéro étranger ne reçoit pas de SMS : ce n'est pas une erreur.
   const recipient = smsRecipient(to);
-  if (!sender || !recipient) return false;
+  if (!recipient) return false;
   try {
     await sendTwilioSms({ to: recipient, from: sender, body: body.slice(0, SMS_MAX_LENGTH) });
     return true;
