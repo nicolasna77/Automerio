@@ -39,12 +39,12 @@ test("le responsable règle puis retire l'envoi vers ses outils", async ({ page 
 
   await url.fill("http://example.com/automerio");
   await save.click();
-  await expect(page.getByRole("alert")).toHaveText("L'adresse doit commencer par https://.");
+  await expect(page.getByRole("alert").filter({ hasText: "L'adresse doit commencer par https://." })).toBeVisible();
   await expect(url).toHaveAttribute("aria-invalid", "true");
 
   await url.fill("https://127.0.0.1/automerio");
   await save.click();
-  await expect(page.getByRole("alert")).toContainText("réseau privé");
+  await expect(page.getByRole("alert").filter({ hasText: "réseau privé" })).toBeVisible();
 
   await url.fill("https://example.com/automerio");
   await save.click();

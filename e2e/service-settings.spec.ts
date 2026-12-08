@@ -23,20 +23,25 @@ test.afterEach(async () => {
   }
 });
 
-// Les réglages sont rangés par onglets : ouvre celui qui contient le champ.
-async function openTabWith(page: Page, label: string) {
-  const field = page.getByRole("combobox", { name: label });
+// Les réglages sont rangés par onglets : ouvre celui qui contient le champ,
+// repéré par sa clé (identifiant du sélecteur, cible de son libellé).
+async function openTabWith(page: Page, key: string) {
+  const field = page.locator(`[id="${key}"]`);
   const tabs = page.getByRole("tab");
   const count = await tabs.count();
   for (let i = 0; i < count; i++) {
     await tabs.nth(i).click();
-    if (await field.isVisible()) return field;
+    const shown = await field
+      .waitFor({ state: "visible", timeout: 1_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (shown) return field;
   }
-  throw new Error(`Aucun onglet ne contient « ${label} »`);
+  throw new Error(`Aucun onglet ne contient le réglage « ${key} »`);
 }
 
-async function chooseAndSave(page: Page, label: string, option: string) {
-  const field = await openTabWith(page, label);
+async function chooseAndSave(page: Page, key: string, option: string) {
+  const field = await openTabWith(page, key);
   await field.click();
   await page.getByRole("option", { name: option, exact: true }).click();
   await expect(field).toContainText(option);
@@ -49,10 +54,10 @@ test("la langue de l'appelant se règle et se relit", async ({ page }) => {
   restore.push(service);
 
   await page.goto(`/dashboard/services/${service.id}/configuration`);
-  await chooseAndSave(page, "Langue", "Langue de l'appelant");
+  await chooseAndSave(page, "callerLanguage", "Langue de l'appelant");
 
   await page.reload();
-  await expect(await openTabWith(page, "Langue")).toContainText("Langue de l'appelant");
+  await expect(await openTabWith(page, "callerLanguage")).toContainText("Langue de l'appelant");
   const saved = await db.clientService.findUniqueOrThrow({ where: { id: service.id }, select: { configuration: true } });
   expect(saved.configuration).toMatchObject({ callerLanguage: "auto" });
 });
@@ -62,10 +67,10 @@ test("les SMS aux clients se coupent et se relisent", async ({ page }) => {
   restore.push(service);
 
   await page.goto(`/dashboard/services/${service.id}/configuration`);
-  await chooseAndSave(page, "SMS à vos clients", "Désactivés");
+  await chooseAndSave(page, "customerSms", "Désactivés");
 
   await page.reload();
-  await expect(await openTabWith(page, "SMS à vos clients")).toContainText("Désactivés");
+  await expect(await openTabWith(page, "customerSms")).toContainText("Désactivés");
   const saved = await db.clientService.findUniqueOrThrow({ where: { id: service.id }, select: { configuration: true } });
   expect(saved.configuration).toMatchObject({ customerSms: "off" });
 });
