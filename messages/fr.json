@@ -2334,6 +2334,7 @@
     "phoneNumberCapReached": "Votre entreprise a atteint la limite de {max} numéros. Contactez-nous pour en ajouter.",
     "testLimitAccount": "Vous avez atteint la limite quotidienne de tests d'appel. Réessayez demain.",
     "whatsappAccountMismatch": "Ce numéro WhatsApp n'appartient pas au compte Meta connecté. Recommencez la connexion.",
+    "serviceNotConfiguring": "Cette solution n'est pas en cours de configuration : elle ne peut pas être mise en service.",
     "whatsappNumberInUse": "Ce numéro WhatsApp est déjà relié à une autre solution.",
     "facebookPageInUse": "Cette Page Facebook est déjà reliée à une autre solution.",
     "avatarInvalid": "Cette photo n'est pas acceptée : choisissez une image JPEG, PNG ou WebP de moins de 150 Ko.",
