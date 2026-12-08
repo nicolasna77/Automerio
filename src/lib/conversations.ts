@@ -112,14 +112,16 @@ export type ConversationView = {
 
 // Avec un jour (bornes de parisDayRange) : les conversations qui ont reçu ou
 // envoyé au moins un message ce jour-là, avec tout leur fil.
+// `limit` : taille demandée par « Afficher plus » (lue par readListLimit).
 export async function getConversations(
   clientServiceId: string,
-  day?: { gte: Date; lt: Date } | null
+  day?: { gte: Date; lt: Date } | null,
+  limit?: number
 ): Promise<ConversationView[]> {
   const conversations = await db.conversation.findMany({
     where: { clientServiceId, ...(day && { messages: { some: { createdAt: day } } }) },
     orderBy: { lastMessageAt: "desc" },
-    take: day ? FILTERED_CONVERSATION_LIMIT : CONVERSATION_LIMIT,
+    take: limit ?? (day ? FILTERED_CONVERSATION_LIMIT : CONVERSATION_LIMIT),
     include: {
       _count: { select: { messages: true } },
       messages: {

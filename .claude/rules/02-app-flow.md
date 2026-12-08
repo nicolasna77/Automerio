@@ -74,6 +74,12 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   sans carte ; l'un sous l'autre quand la place manque.
 - Pas encore active → frise Payé / En configuration / Actif.
 - Appels reçus, calendrier, conversations selon le type de solution.
+- Appels : filtres par état et par jour, champ « Rechercher » (numéro sous
+  toute écriture, ou nom de l'appelant ; appliqué après une courte pause de
+  frappe) ; « Afficher plus » en bas de liste ajoute 50 appels, jusqu'à 500 ;
+  au-delà, une phrase invite à choisir un jour ou à chercher. Aucun résultat
+  → phrase et « Voir tous les appels ».
+- Conversations : « Afficher plus » en bas de la liste, même règle.
 - Téléphonie avec numéro : carte « Activité des 30 derniers jours » (chiffres
   clés, appels par heure, motifs) ; sans appel, une phrase l'annonce.
 - Vide : « aucun appel ce mois-ci », état vide du calendrier, des conversations.

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { LISTED_CALL_TYPES, MISSED_CALL_TYPE, readMissedReason } from "@/lib/missed-calls";
 import { assertCanReadClientService } from "@/lib/client-service-access";
 import { parisDayKey, parisDayRange } from "@/lib/paris-day";
+import { LIST_MAX, readCallSearch, readListLimit } from "@/lib/list-limit";
 
 const RECENT_LIMIT = 15;
 const PENDING_LIMIT = 50;
@@ -86,6 +87,11 @@ export async function GET(
     return NextResponse.json({ error: (await getTranslations("Actions"))("invalidDay") }, { status: 400 });
   }
   const status = readStatus(search.get("status"));
+  // Recherche par numéro (sous toute écriture) ou nom de l'appelant.
+  const query = readCallSearch(search.get("q"));
+  const filtered = day !== null || status !== "all" || query !== null;
+  // « Afficher plus » : la liste grandit par paliers, jusqu'à LIST_MAX.
+  const take = readListLimit(search.get("limit"), filtered ? FILTERED_LIMIT : RECENT_LIMIT);
 
   // Appels décrochés et non décrochés (pause, forfait épuisé) ; un appel non
   // décroché est toujours « à traiter » tant qu'il n'est pas marqué traité.
@@ -96,24 +102,33 @@ export async function GET(
   };
   const done = { handledAt: { not: null } } as const;
   const statusWhere = status === "todo" ? todo : status === "done" ? done : {};
+  const searchWhere = query
+    ? {
+        OR: [
+          { callSummary: { callerName: { contains: query.text, mode: "insensitive" as const } } },
+          ...(query.digits ? [{ metadata: { path: ["fromNumber"], string_contains: query.digits } }] : []),
+        ],
+      }
+    : {};
   const summaryInclude = {
     callSummary: { select: { reason: true, summary: true, followUp: true, callerName: true, urgent: true } },
   } as const;
 
   const recentQuery = async () => {
-    if (day || status !== "all") {
-      return db.usageEvent.findMany({
-        where: { ...completed, ...statusWhere, ...(day && { occurredAt: day }) },
+    if (filtered) {
+      const rows = await db.usageEvent.findMany({
+        where: { ...completed, ...(day && { occurredAt: day }), AND: [statusWhere, searchWhere] },
         orderBy: { occurredAt: "desc" },
-        take: FILTERED_LIMIT,
+        take,
         include: summaryInclude,
       });
+      return { rows, full: rows.length === take };
     }
     const [latestRows, pendingRows] = await Promise.all([
       db.usageEvent.findMany({
         where: completed,
         orderBy: { occurredAt: "desc" },
-        take: RECENT_LIMIT,
+        take,
         include: summaryInclude,
       }),
       db.usageEvent.findMany({
@@ -124,13 +139,14 @@ export async function GET(
       }),
     ]);
     const latestIds = new Set(latestRows.map((row) => row.id));
-    return [...latestRows, ...pendingRows.filter((row) => !latestIds.has(row.id))].toSorted(
+    const rows = [...latestRows, ...pendingRows.filter((row) => !latestIds.has(row.id))].toSorted(
       (a, b) => b.occurredAt.getTime() - a.occurredAt.getTime()
     );
+    return { rows, full: latestRows.length === take };
   };
 
   const since = new Date(Date.now() - DAYS_WINDOW * 86_400_000);
-  const [inProgressRows, recentRows, pendingCount, windowRows] = await Promise.all([
+  const [inProgressRows, { rows: recentRows, full }, pendingCount, windowRows] = await Promise.all([
     db.usageEvent.findMany({
       where: { clientServiceId: id, type: "call", status: "in_progress" },
       orderBy: { occurredAt: "desc" },
@@ -176,6 +192,9 @@ export async function GET(
     })),
     pendingCount,
     days,
-    truncated: (day !== null || status !== "all") && recentRows.length === FILTERED_LIMIT,
+    // D'autres appels existent au-delà de la liste ; « Afficher plus » les
+    // charge tant que LIST_MAX n'est pas atteint.
+    hasMore: full,
+    atMax: full && take >= LIST_MAX,
   });
 }

@@ -4,11 +4,13 @@ import { useLabels } from "@/hooks/use-labels";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/toast";
-import { AlertTriangle, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { LIST_STEP, MAX_SEARCH_LENGTH } from "@/lib/list-limit";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { unwrap } from "@/lib/action-result";
 import { getErrorMessage } from "@/lib/utils";
@@ -18,6 +20,8 @@ import { PollingStatus } from "@/components/polling-status";
 import { formatFrenchPhone } from "@/lib/phone-format";
 
 const POLL_INTERVAL_MS = 5_000;
+// Pause de frappe avant de lancer la recherche.
+const SEARCH_DELAY_MS = 300;
 
 type InProgressCall = {
   id: string;
@@ -61,8 +65,10 @@ type CallsResponse = {
   recent: RecentCall[];
   pendingCount: number;
   days: { day: string; count: number }[];
-  // Vrai quand la liste filtrée a été coupée à sa limite.
-  truncated?: boolean;
+  // D'autres appels existent au-delà de la liste.
+  hasMore: boolean;
+  // La liste a atteint sa taille maximale : choisir un jour ou chercher.
+  atMax: boolean;
 };
 
 type StatusFilter = "all" | "todo" | "done";
@@ -342,33 +348,58 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [status, setStatus] = useState<StatusFilter>("all");
   const [day, setDay] = useState<string>(ALL_DAYS);
+  const searchId = useId();
+  // Texte du champ, et recherche appliquée après une pause de frappe.
+  const [searchText, setSearchText] = useState("");
+  const [query, setQuery] = useState("");
+  // Taille demandée par « Afficher plus » ; null = taille par défaut.
+  const [limit, setLimit] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   // Vrai entre un changement de filtre et l'arrivée de la liste filtrée.
   const [filtering, setFiltering] = useState(false);
   // Vrai quand l'actualisation échoue ou que le réseau est coupé.
   const [stalled, setStalled] = useState(false);
 
   useEffect(() => {
+    const trimmed = searchText.trim();
+    if (trimmed === query) return;
+    const timer = setTimeout(() => {
+      setFiltering(true);
+      setLimit(null);
+      setQuery(trimmed);
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, query]);
+
+  useEffect(() => {
     let cancelled = false;
-    const query = new URLSearchParams();
-    if (status !== "all") query.set("status", status);
-    if (day !== ALL_DAYS) query.set("day", day);
-    const search = query.toString();
+    const params = new URLSearchParams();
+    if (status !== "all") params.set("status", status);
+    if (day !== ALL_DAYS) params.set("day", day);
+    if (query) params.set("q", query);
+    if (limit !== null) params.set("limit", String(limit));
+    const search = params.toString();
     const url = `/api/client-services/${clientServiceId}/calls${search ? `?${search}` : ""}`;
+
+    function settle() {
+      setFiltering(false);
+      setLoadingMore(false);
+    }
 
     async function poll() {
       try {
         const res = await fetch(url);
         if (!res.ok) {
-          if (!cancelled) setFiltering(false);
+          if (!cancelled) settle();
           return false;
         }
         const json: CallsResponse = await res.json();
         if (!cancelled) {
           setData(json);
-          setFiltering(false);
+          settle();
         }
       } catch {
-        if (!cancelled) setFiltering(false);
+        if (!cancelled) settle();
         return false;
       }
     }
@@ -378,24 +409,35 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
       cancelled = true;
       stopPolling();
     };
-  }, [clientServiceId, status, day]);
+  }, [clientServiceId, status, day, query, limit]);
 
   function changeStatus(next: StatusFilter) {
     if (next === status) return;
     setFiltering(true);
+    setLimit(null);
     setStatus(next);
   }
 
   function changeDay(next: string) {
     if (next === day) return;
     setFiltering(true);
+    setLimit(null);
     setDay(next);
   }
 
   function resetFilters() {
     setFiltering(true);
+    setLimit(null);
     setStatus("all");
     setDay(ALL_DAYS);
+    setSearchText("");
+    setQuery("");
+  }
+
+  function showMore() {
+    if (!data) return;
+    setLoadingMore(true);
+    setLimit(Math.max(limit ?? 0, data.recent.length) + LIST_STEP);
   }
 
   function toggle(callId: string) {
@@ -473,54 +515,66 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
               </Button>
             ))}
           </div>
-          <Select
-            value={day}
-            items={[
-              { value: ALL_DAYS, label: t("allDays") },
-              ...data.days.map((entry) => ({ value: entry.day, label: labels.dayLabel(entry.day) })),
-            ]}
-            onValueChange={(next) => changeDay(next ?? ALL_DAYS)}
-          >
-            <SelectTrigger aria-label={t("dayFilterLabel")} size="sm" className="min-w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_DAYS}>{t("allDays")}</SelectItem>
-              {data.days.map((entry) => (
-                <SelectItem key={entry.day} value={entry.day}>
-                  {labels.dayLabel(entry.day)}
-                  <span className="sr-only">, </span>
-                  <span className="ml-auto pl-3 text-xs tabular-nums text-muted-foreground">
-                    {t("callCount", { count: entry.count })}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="relative w-full sm:w-56">
+              <label htmlFor={searchId} className="sr-only">
+                {t("searchLabel")}
+              </label>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                id={searchId}
+                type="search"
+                value={searchText}
+                maxLength={MAX_SEARCH_LENGTH}
+                placeholder={t("searchPlaceholder")}
+                onChange={(event) => setSearchText(event.target.value)}
+                className="h-8 pl-9"
+              />
+            </div>
+            <Select
+              value={day}
+              items={[
+                { value: ALL_DAYS, label: t("allDays") },
+                ...data.days.map((entry) => ({ value: entry.day, label: labels.dayLabel(entry.day) })),
+              ]}
+              onValueChange={(next) => changeDay(next ?? ALL_DAYS)}
+            >
+              <SelectTrigger aria-label={t("dayFilterLabel")} size="sm" className="min-w-44 flex-1 sm:flex-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_DAYS}>{t("allDays")}</SelectItem>
+                {data.days.map((entry) => (
+                  <SelectItem key={entry.day} value={entry.day}>
+                    {labels.dayLabel(entry.day)}
+                    <span className="sr-only">, </span>
+                    <span className="ml-auto pl-3 text-xs tabular-nums text-muted-foreground">
+                      {t("callCount", { count: entry.count })}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <p role="status" className="sr-only">
-          {filtering
-            ? t("updating")
-            : data.truncated
-              ? t("mostRecent", { count: data.recent.length })
-              : t("inList", { count: data.recent.length })}
+          {filtering ? t("updating") : t("inList", { count: data.recent.length })}
         </p>
-        {data.truncated && !filtering && (
-          <p className="mb-2 text-xs text-muted-foreground">
-            {t("truncatedHint", { count: data.recent.length })}
-          </p>
-        )}
 
         {data.recent.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm">
             <p className="text-muted-foreground">
               {(() => {
+                if (query) return t("emptySearch", { query });
                 const empty = status === "todo" ? t("emptyTodo") : status === "done" ? t("emptyDone") : t("emptyAll");
                 return day !== ALL_DAYS ? t("emptyForDay", { empty, day: labels.dayPhrase(day) }) : t("emptyNow", { empty });
               })()}
             </p>
-            {(status !== "all" || day !== ALL_DAYS) && (
+            {(status !== "all" || day !== ALL_DAYS || query !== "") && (
               <Button type="button" variant="outline" size="sm" className="mt-3" onClick={resetFilters}>
                 {t("seeAll")}
               </Button>
@@ -538,6 +592,19 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
               />
             ))}
           </ul>
+        )}
+
+        {data.hasMore && !data.atMax && (
+          <div className="mt-3 flex justify-center">
+            <Button type="button" variant="outline" size="sm" loading={loadingMore} onClick={showMore}>
+              {t("showMore")}
+            </Button>
+          </div>
+        )}
+        {data.atMax && !filtering && (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            {t("atMaxHint", { count: data.recent.length })}
+          </p>
         )}
       </div>
     </div>
