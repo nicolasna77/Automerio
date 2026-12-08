@@ -28,6 +28,8 @@ test.afterEach(async () => {
 async function openTabWith(page: Page, key: string) {
   const label = page.locator(`label[id="${key}-label"]`);
   const tabs = page.getByRole("tab");
+  // count() n'attend pas : la liste d'onglets doit d'abord être affichée.
+  await expect(tabs.first()).toBeVisible();
   const count = await tabs.count();
   for (let i = 0; i < count; i++) {
     await tabs.nth(i).click();
