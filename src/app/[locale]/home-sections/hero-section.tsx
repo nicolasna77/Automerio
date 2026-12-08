@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ArrowRight, CalendarCheck, ChevronRight, MessageCircle, PhoneIncoming } from "lucide-react";
+import { ArrowRight, CalendarCheck, MessageCircle, PhoneIncoming } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ProductScreenshot } from "@/components/product-screenshot";
 import { isWaitlistMode } from "@/lib/launch-mode";
@@ -161,18 +161,8 @@ export async function HeroSection() {
       <SectionGlow position="bottom" strength={12} />
       <HeroGrid />
       <div className="mx-auto max-w-[80rem] px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-24 sm:pb-16">
-        <Link
-          href={waitlist ? "#waitlist" : "#services"}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:focus-ring active:opacity-70"
-        >
-          {waitlist ? t("badgeWaitlist") : t("badge")}
-          <ChevronRight
-            className="size-3.5 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </Link>
 
-        <h1 className="mx-auto mt-8 max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="mx-auto max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-5xl lg:text-6xl">
           {t("title")}
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">

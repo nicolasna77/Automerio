@@ -13,7 +13,7 @@ import { ProfileSection } from "./profile-section";
 
 const QRCode = dynamic(() => import("react-qr-code"), {
   ssr: false,
-  loading: () => <div className="size-[168px] animate-pulse rounded-md bg-muted" aria-hidden="true" />,
+  loading: () => <div className="size-[168px] motion-safe:animate-pulse rounded-md bg-muted" aria-hidden="true" />,
 });
 
 type Step =

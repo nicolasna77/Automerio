@@ -2,7 +2,7 @@ import { titleMetadata } from "@/i18n/metadata";
 import { getPriceFormatter } from "@/lib/price-format-server";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { CalendarClock, CreditCard, Layers, Wallet } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatStrip, type Stat } from "@/components/stat-strip";
 import { EmptyState } from "@/components/empty-state";
@@ -41,19 +41,16 @@ export default async function AbonnementsPage() {
 
   const stats: Stat[] = [
     {
-      icon: Layers,
       label: t("stats.running"),
       value: String(running.length),
     },
     {
-      icon: Wallet,
       label: t("stats.total"),
       value: formatEuroAmount(total),
       unit: t("stats.totalUnit"),
       note: price.excludingVatSuffix(total),
     },
     {
-      icon: CalendarClock,
       label: t("stats.nextCharge"),
       value: renewal ? formatDate(renewal) : t("stats.none"),
       mono: false,

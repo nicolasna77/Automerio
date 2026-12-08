@@ -1,9 +1,7 @@
-import type { LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export type Stat = {
-  icon: LucideIcon;
   label: string;
   /** La donnée elle-même, en DM Mono (DESIGN.md, Typographie). */
   value: string;
@@ -35,8 +33,7 @@ export function StatStrip({ title, stats }: { title?: string; stats: Stat[] }) {
               key={stat.label}
               className="py-3 first:pt-0 last:pb-0 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:px-5 sm:py-0 sm:first:pl-0 sm:last:pr-0"
             >
-              <dt className="flex items-start gap-1.5 text-sm text-muted-foreground">
-                <stat.icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <dt className="text-sm text-muted-foreground">
                 {stat.label}
               </dt>
               <dd className="mt-2">

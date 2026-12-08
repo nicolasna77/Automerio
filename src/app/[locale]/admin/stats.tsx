@@ -1,4 +1,4 @@
-import { Building2, Users, Zap, Wallet, Clock3 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Card, CardHeader, CardDescription } from "@/components/ui/card";
 import { StatCard } from "@/components/stat-card";
@@ -123,14 +123,14 @@ export async function Stats() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label={t("stats.clients")} value={clientCount}>
+        <StatCard label={t("stats.clients")} value={clientCount}>
           {newClientsLast7d !== 0 && (
             <p className="text-xs text-muted-foreground">
               {t("stats.newThisWeek", { delta: signedDelta(newClientsLast7d) })}
             </p>
           )}
         </StatCard>
-        <StatCard icon={Zap} label={t("stats.activeAutomations")} value={activeCount}>
+        <StatCard label={t("stats.activeAutomations")} value={activeCount}>
           {activatedLast7d !== 0 && (
             <p className="text-xs text-muted-foreground">
               {t("stats.activatedThisWeek", { delta: signedDelta(activatedLast7d) })}
@@ -138,7 +138,6 @@ export async function Stats() {
           )}
         </StatCard>
         <StatCard
-          icon={Wallet}
           label={t("stats.mrr")}
           value={
             <>
@@ -156,10 +155,7 @@ export async function Stats() {
         </StatCard>
         <Card>
           <CardHeader>
-            <div className="mb-1 flex items-center justify-between">
-              <CardDescription>{t("stats.byStatus")}</CardDescription>
-              <Clock3 className="size-4 text-muted-foreground" aria-hidden="true" />
-            </div>
+            <CardDescription className="mb-1">{t("stats.byStatus")}</CardDescription>
             <dl className="space-y-1">
               {STATUS_ORDER.map((status) => (
                 <div key={status} className="flex items-center justify-between gap-2 text-sm">

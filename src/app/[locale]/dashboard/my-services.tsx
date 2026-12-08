@@ -3,7 +3,7 @@
 import { useLabels } from "@/hooks/use-labels";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Sparkles } from "lucide-react";
+import { Layers, Search } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -142,7 +142,7 @@ export function MyServices({
 
       {items.length === 0 ? (
         <EmptyState
-          icon={Sparkles}
+          icon={Layers}
           title={t("emptyTitle")}
           description={t("emptyDescription")}
           action={
