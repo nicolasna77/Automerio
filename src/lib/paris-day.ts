@@ -45,3 +45,21 @@ export function parisDayRange(key: string): { gte: Date; lt: Date } | null {
   const next = new Date(Date.UTC(year, month - 1, day + 1));
   return { gte: start, lt: parisMidnight(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate()) };
 }
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+// « 2026-10-01 » et « 14:30 », heure de Paris, en instant ; null si la date ou
+// l'heure est invalide, ou si l'heure n'existe pas (passage à l'heure d'été).
+export function parisDateTime(dayKey: string, time: string): Date | null {
+  const match = TIME_PATTERN.exec(time);
+  if (!match || !DAY_PATTERN.test(dayKey)) return null;
+  const [year, month, day] = dayKey.split("-").map(Number);
+  const guess = Date.UTC(year, month - 1, day, Number(match[1]), Number(match[2]));
+  let instant = new Date(guess - parisOffsetMinutes(new Date(guess)) * 60_000);
+  instant = new Date(guess - parisOffsetMinutes(instant) * 60_000);
+  if (Number.isNaN(instant.getTime())) return null;
+  // Le jour et l'heure relus à Paris doivent être ceux demandés (ni 30 février,
+  // ni heure sautée).
+  const back = new Date(instant.getTime() + parisOffsetMinutes(instant) * 60_000);
+  return back.getTime() === guess && parisDayKey(instant) === dayKey ? instant : null;
+}

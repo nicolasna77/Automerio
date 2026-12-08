@@ -44,6 +44,7 @@ export default async function CalendrierPage() {
     subtitle: (b) =>
       t("subtitle", { service: b.clientService.service.name, phone: formatFrenchPhone(b.customerPhone) }),
     isSynced: (b) => !b.clientService.calendarConnection || Boolean(b.googleEventId),
+    manageable: true,
   });
 
   return (

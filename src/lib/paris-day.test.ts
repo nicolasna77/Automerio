@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parisDayKey, parisDayRange } from "./paris-day";
+import { parisDayKey, parisDayRange, parisDateTime } from "./paris-day";
 
 describe("jours à l'heure de Paris", () => {
   it("donne le jour parisien d'un instant, même tard le soir en UTC", () => {
@@ -24,5 +24,23 @@ describe("jours à l'heure de Paris", () => {
     expect(parisDayRange("2026-13-01")).toBeNull();
     expect(parisDayRange("hier")).toBeNull();
     expect(parisDayRange("2026-02-30")).toBeNull();
+  });
+});
+
+describe("parisDateTime", () => {
+  it("convertit un jour et une heure de Paris, heure d'hiver comme d'été", () => {
+    expect(parisDateTime("2026-12-08", "14:30")?.toISOString()).toBe("2026-12-08T13:30:00.000Z");
+    expect(parisDateTime("2026-07-14", "09:00")?.toISOString()).toBe("2026-07-14T07:00:00.000Z");
+  });
+
+  it("refuse une heure qui n'existe pas au passage à l'heure d'été", () => {
+    expect(parisDateTime("2026-03-29", "02:30")).toBeNull();
+    expect(parisDateTime("2026-03-29", "03:00")?.toISOString()).toBe("2026-03-29T01:00:00.000Z");
+  });
+
+  it("refuse une date ou une heure illisible", () => {
+    for (const [day, time] of [["2026-02-30", "10:00"], ["2026-12-08", "24:00"], ["08/12/2026", "10:00"], ["2026-12-08", "9h"]]) {
+      expect(parisDateTime(day, time)).toBeNull();
+    }
   });
 });

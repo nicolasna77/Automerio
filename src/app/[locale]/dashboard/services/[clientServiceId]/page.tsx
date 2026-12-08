@@ -152,6 +152,7 @@ export default async function ServiceDetailPage({
       isSynced: (b) =>
         !item.calendarConnected ||
         Boolean(b.googleEventId || b.externalBookingId),
+      manageable: true,
     });
 
   // Activité des 30 derniers jours : seulement une fois les appels arrivés
