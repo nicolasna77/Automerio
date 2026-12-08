@@ -12,7 +12,8 @@ import {
   validateQuote,
   validateSlot,
 } from "@/lib/voice-agent/tool-args";
-import { sendAppointmentChangeSms, sendBookingConfirmationSms } from "@/lib/booking-sms";
+import { sendBookingConfirmationSms } from "@/lib/booking-sms";
+import { appointmentMinutes, cancelAppointment, rescheduleAppointment } from "@/lib/appointment-changes";
 import { normalizeFrenchPhone } from "@/lib/demo-call";
 import { deliverWebhook } from "@/lib/outgoing-webhook";
 
@@ -495,25 +496,15 @@ export async function runTool(
       if (!appointment) return APPOINTMENT_NOT_FOUND;
       context.session.changes += 1;
 
-      const scheduler = await getScheduler(context.clientServiceId);
-      const removed = scheduler ? await scheduler.cancel(appointment) : false;
-      if (!removed) {
-        return "L'agenda n'a pas pu annuler ce rendez-vous. Ne le présente pas comme annulé : propose de noter la demande, l'entreprise s'en chargera.";
-      }
-      await db.booking.delete({ where: { id: appointment.id } });
-      void deliverWebhook(context.clientServiceId, "booking.canceled", {
-        bookingId: appointment.id,
-        customerName: appointment.customerName,
-        customerPhone: appointment.customerPhone,
-        startAt: appointment.startAt.toISOString(),
+      const canceled = await cancelAppointment({
+        clientServiceId: context.clientServiceId,
+        appointment,
+        scheduler: await getScheduler(context.clientServiceId),
         channel: "phone",
       });
-      void sendAppointmentChangeSms({
-        clientServiceId: context.clientServiceId,
-        change: "canceled",
-        customerPhone: appointment.customerPhone,
-        startAt: appointment.startAt,
-      }).catch((err) => console.error("[sms] annulation impossible :", err));
+      if (!canceled.ok) {
+        return "L'agenda n'a pas pu annuler ce rendez-vous. Ne le présente pas comme annulé : propose de noter la demande, l'entreprise s'en chargera.";
+      }
       return `Rendez-vous du ${PARIS_LABEL.format(appointment.startAt)} annulé. L'appelant reçoit une confirmation par SMS.`;
     }
 
@@ -529,63 +520,30 @@ export async function runTool(
       const scheduler = await getScheduler(context.clientServiceId);
 
       // Même durée qu'avant, sauf durée imposée par l'agenda.
-      const previousMinutes = appointment.endAt
-        ? Math.round((appointment.endAt.getTime() - appointment.startAt.getTime()) / 60_000)
-        : null;
       const slot = validateSlot({
         startAt: args.newStartAt,
-        durationMinutes: scheduler?.fixedDurationMinutes ?? previousMinutes ?? 30,
+        durationMinutes: scheduler?.fixedDurationMinutes ?? appointmentMinutes(appointment) ?? 30,
       });
       if (!slot.ok) return slot.error;
-      if (!scheduler || !(await scheduler.isSlotFree(slot.value.startAt, slot.value.durationMinutes))) {
-        return "Ce nouveau créneau n'est pas disponible : propose un autre horaire.";
-      }
+      // Au téléphone, un déplacement passe toujours par l'agenda relié.
+      if (!scheduler) return "Ce nouveau créneau n'est pas disponible : propose un autre horaire.";
       context.session.changes += 1;
 
-      // Le nouveau créneau d'abord : si l'agenda le refuse, l'ancien reste valable.
-      const result = await scheduler.book({
-        startAt: slot.value.startAt,
-        durationMinutes: slot.value.durationMinutes,
-        customerName: appointment.customerName,
-        customerPhone: appointment.customerPhone,
-        customerEmail: null,
-        notes: appointment.notes,
-      });
-      if (!result) {
-        return "L'agenda a refusé le nouveau créneau : le rendez-vous reste à son horaire actuel. Propose un autre horaire.";
-      }
-      const released = await scheduler.cancel(appointment);
-      if (!released) {
-        console.error(`[agenda] ancien créneau non libéré pour le rendez-vous ${appointment.id}`);
-      }
-      const endAt = new Date(slot.value.startAt.getTime() + slot.value.durationMinutes * 60_000);
-      await db.booking.update({
-        where: { id: appointment.id },
-        data: {
-          startAt: slot.value.startAt,
-          endAt,
-          googleEventId: result.googleEventId ?? null,
-          externalBookingId: result.externalBookingId ?? null,
-          // Nouveau rendez-vous, nouveau rappel la veille.
-          reminderSentAt: null,
-        },
-      });
-      void deliverWebhook(context.clientServiceId, "booking.rescheduled", {
-        bookingId: appointment.id,
-        customerName: appointment.customerName,
-        customerPhone: appointment.customerPhone,
-        previousStartAt: appointment.startAt.toISOString(),
-        startAt: slot.value.startAt.toISOString(),
-        endAt: endAt.toISOString(),
+      const moved = await rescheduleAppointment({
+        clientServiceId: context.clientServiceId,
+        appointment,
+        scheduler,
+        slot: slot.value,
         channel: "phone",
       });
-      void sendAppointmentChangeSms({
-        clientServiceId: context.clientServiceId,
-        change: "moved",
-        customerPhone: appointment.customerPhone,
-        startAt: slot.value.startAt,
-      }).catch((err) => console.error("[sms] déplacement impossible :", err));
-      return released
+      if (!moved.ok) {
+        // Créneau pris : rien n'a été tenté, la modification ne compte pas.
+        if (moved.reason === "slot_taken") context.session.changes -= 1;
+        return moved.reason === "slot_taken"
+          ? "Ce nouveau créneau n'est pas disponible : propose un autre horaire."
+          : "L'agenda a refusé le nouveau créneau : le rendez-vous reste à son horaire actuel. Propose un autre horaire.";
+      }
+      return moved.released
         ? `Rendez-vous déplacé au ${PARIS_LABEL.format(slot.value.startAt)}. L'appelant reçoit une confirmation par SMS.`
         : `Rendez-vous déplacé au ${PARIS_LABEL.format(slot.value.startAt)}, mais l'ancien créneau n'a pas pu être libéré dans l'agenda : l'entreprise le fera.`;
     }

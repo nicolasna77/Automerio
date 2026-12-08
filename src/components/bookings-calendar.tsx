@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { BookingChangePanel } from "@/components/booking-change-panel";
 
 export type CalendarBooking = {
   id: string;
@@ -35,6 +36,8 @@ export type CalendarBooking = {
   subtitle?: string;
   notes?: string | null;
   synced: boolean;
+  // Rendez-vous à venir que le client peut annuler ou déplacer.
+  manageable?: boolean;
 };
 
 export type UnscheduledBooking = {
@@ -429,6 +432,14 @@ export function BookingsCalendar({
                   <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
                   {t("notSynced")}
                 </p>
+              )}
+              {detail.manageable && (
+                <BookingChangePanel
+                  key={detail.id}
+                  bookingId={detail.id}
+                  date={detail.date}
+                  onDone={() => setDetail(null)}
+                />
               )}
             </>
           )}

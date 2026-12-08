@@ -1804,7 +1804,7 @@
         "eventsTitle": "Ce qui est envoyé",
         "eventCall": ": appel terminé, avec le motif, le résumé, la suite à donner et l'urgence.",
         "eventBooking": ": rendez-vous, commande, message ou demande de devis enregistrés.",
-        "eventBookingChange": ": rendez-vous annulé ou déplacé par l'appelant au téléphone.",
+        "eventBookingChange": ": rendez-vous annulé ou déplacé, par l'appelant au téléphone ou par vous depuis le calendrier.",
         "signatureHelp": "Chaque envoi porte les en-têtes X-Automerio-Timestamp et X-Automerio-Signature (HMAC SHA-256 de « horodatage.corps » avec votre secret)."
       },
       "billing": {
@@ -2204,7 +2204,22 @@
       "timeRange": "de {start} à {end}",
       "notSynced": "Non synchronisé à l'agenda",
       "unscheduledTitle": "Sans horaire",
-      "unscheduledDescription": "Commandes prises par téléphone. Elles n'occupent pas de créneau et n'apparaissent donc pas dans la grille."
+      "unscheduledDescription": "Commandes prises par téléphone. Elles n'occupent pas de créneau et n'apparaissent donc pas dans la grille.",
+      "change": {
+        "move": "Déplacer",
+        "cancel": "Annuler le rendez-vous",
+        "day": "Jour",
+        "time": "Heure",
+        "moveHint": "Heure de Paris. Votre agenda est mis à jour. Le client reçoit un SMS si vos SMS sont activés.",
+        "save": "Enregistrer",
+        "moved": "Rendez-vous déplacé.",
+        "movedNotReleased": "Rendez-vous déplacé, mais l'ancien créneau est resté dans votre agenda : retirez-le vous-même.",
+        "canceled": "Rendez-vous annulé.",
+        "confirmTitle": "Annuler ce rendez-vous ?",
+        "confirmDescription": "Il sera retiré de votre agenda et du calendrier. Le client reçoit un SMS si vos SMS sont activés.",
+        "keep": "Garder le rendez-vous",
+        "confirm": "Annuler le rendez-vous"
+      }
     }
   },
   "Common": {
@@ -2276,6 +2291,15 @@
     "noSubscription": "Cette solution n'a pas d'abonnement en cours.",
     "volumeNotAdjustable": "Le volume de cette solution n'est pas modifiable.",
     "callNotFound": "Cet appel est introuvable.",
+    "bookingNotFound": "Ce rendez-vous est introuvable.",
+    "bookingNotChangeable": "Seul un rendez-vous à venir peut être annulé ou déplacé.",
+    "calendarCancelRefused": "Votre agenda n'a pas pu annuler ce rendez-vous : il reste prévu. Vérifiez la connexion de l'agenda dans les réglages, puis réessayez.",
+    "slotInvalid": "Choisissez un jour et une heure valides.",
+    "slotInPast": "Ce créneau est déjà passé : choisissez un horaire à venir.",
+    "slotTooFar": "Choisissez un créneau dans les douze prochains mois.",
+    "slotUnchanged": "Le rendez-vous est déjà à cet horaire.",
+    "slotTaken": "Ce créneau n'est pas libre dans votre agenda : choisissez un autre horaire.",
+    "calendarBookRefused": "Votre agenda a refusé le nouveau créneau : le rendez-vous reste à son horaire actuel.",
     "conversationNotFound": "Cette conversation est introuvable.",
     "emptyReply": "Écrivez un message avant d'envoyer.",
     "invalidDay": "Jour invalide.",

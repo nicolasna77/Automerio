@@ -27,7 +27,14 @@ export function toCalendarBookings<
   >,
 >(
   bookings: T[],
-  options: { subtitle: (booking: T) => string; isSynced: (booking: T) => boolean }
+  options: {
+    subtitle: (booking: T) => string;
+    isSynced: (booking: T) => boolean;
+    // Tableau de bord client : un rendez-vous à venir peut être annulé ou
+    // déplacé depuis sa fiche. Jamais dans l'espace admin.
+    manageable?: boolean;
+  },
+  now: Date = new Date()
 ): { scheduled: CalendarBooking[]; unscheduled: UnscheduledBooking[] } {
   const scheduled: CalendarBooking[] = [];
   const unscheduled: UnscheduledBooking[] = [];
@@ -42,6 +49,8 @@ export function toCalendarBookings<
         subtitle: options.subtitle(booking),
         notes: booking.notes,
         synced: options.isSynced(booking),
+        manageable:
+          options.manageable === true && booking.kind === "appointment" && booking.startAt.getTime() > now.getTime(),
       });
     } else {
       unscheduled.push({

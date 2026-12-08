@@ -108,6 +108,19 @@ Page de la solution → « Réglages » → onglet Intégrations → adresse htt
 - « Retirer » → fenêtre de confirmation → plus aucun envoi
 - membre non responsable → état affiché, explication à la place du formulaire
 
+### Annuler ou déplacer un rendez-vous
+Calendrier (`/dashboard/calendar` ou page de la solution) → clic sur un
+rendez-vous à venir → fiche
+- « Déplacer » → jour et heure (heure de Paris) → « Enregistrer » → nouveau
+  créneau réservé dans l'agenda relié, ancien libéré, SMS « déplacé » au
+  client final, toast ; créneau passé, invalide ou déjà pris → message sous
+  le champ, rien ne change
+- « Annuler le rendez-vous » → fenêtre de confirmation → retiré de l'agenda
+  relié puis du calendrier, SMS « annulé », toast ; agenda qui refuse →
+  message, le rendez-vous reste
+- rendez-vous passé, commande, devis, vue admin → fiche en lecture seule
+- double clic → bouton en chargement, une seule requête
+
 ### Conversations
 Page d'une solution de messagerie → fil → reprendre la main → répondre
 - hors fenêtre de 24 h Meta → envoi désactivé avec explication
