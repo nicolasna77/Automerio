@@ -442,10 +442,11 @@ export function ActivationFlow({
                       if (promo.status !== "idle") setPromo({ status: "idle" });
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                        e.preventDefault();
-                        void checkPromo();
-                      }
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      // Saisie IME (Safari : keyCode 229) : Entrée valide le caractère.
+                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                      void checkPromo();
                     }}
                     autoCapitalize="characters"
                     autoComplete="off"

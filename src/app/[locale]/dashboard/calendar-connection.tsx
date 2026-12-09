@@ -184,7 +184,8 @@ function SchedulingDialog({
             value={token}
             onChange={(e) => setToken(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.nativeEvent.isComposing && token.trim()) handleCheck();
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
+              if (token.trim()) handleCheck();
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby={`${id}-help${error ? ` ${id}-error` : ""}`}
