@@ -442,7 +442,7 @@ export function ActivationFlow({
                       if (promo.status !== "idle") setPromo({ status: "idle" });
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") {
+                      if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                         e.preventDefault();
                         void checkPromo();
                       }
