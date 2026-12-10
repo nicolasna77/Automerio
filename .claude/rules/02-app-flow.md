@@ -70,24 +70,29 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
 - compte Meta déjà relié ailleurs → `?instagram=in-use`, alerte dédiée
 
 ### Suivre une solution (page `/dashboard/services/[id]`)
-- En-tête : nom, description, bouton « Réglages » en haut à droite.
-- Quota de la période (solution active) et bloc « Assistant » côte à côte,
-  sans carte ; l'un sous l'autre quand la place manque.
+- En-tête : nom, description, bouton « Réglages » et menu « ⋮ » en haut à
+  droite. Le menu porte « Tester votre assistant » (fenêtre : numéro à
+  appeler, puis « M'appeler ») et la case « Assistant » (responsables) ;
+  badge « En pause » sous la description quand l'assistant est désactivé.
+- Sous l'en-tête, alignés sur l'icône : quota de la période (solution
+  active, sans carte), centré en hauteur, et carte « Activité » côte à côte ;
+  l'un sous l'autre quand la place manque. Activité : onglets 1 jour /
+  7 jours / 30 jours (7 jours par défaut), total, courbe heure par heure
+  ou jour par jour ; appels reçus (décrochés ou non) ou réponses de
+  l'assistant ; zéro affiché quand rien n'est arrivé.
 - Pas encore active → frise Payé / En configuration / Actif.
 - Téléphonie avec des appels à rappeler → bandeau « Appels à rappeler » sous
   l'en-tête (couleur attention), les trois plus récents de cette solution avec
   « Rappeler » et « Traité » ; disparaît quand tout est traité. La carte de la
   vue d'ensemble garde ceux de toutes les solutions.
 - Appels reçus, calendrier, conversations selon le type de solution.
-- Téléphonie avec numéro : carte « Activité des 30 derniers jours » (chiffres
-  clés, appels par heure, motifs) ; sans appel, une phrase l'annonce.
 - Vide : « aucun appel ce mois-ci », état vide du calendrier, des conversations.
 - Chargement : squelettes (`loading.tsx`).
 - Suggestion d'agenda (téléphonie avec rendez-vous, sans agenda) : refermable,
   reste fermée (cookie).
 
 ### Désactiver l'assistant
-Bloc « Assistant » de la page, ou menu « ⋮ » de la ligne dans la liste des solutions → bascule
+Menu « ⋮ » de l'en-tête de la page, ou de la ligne dans la liste des solutions → case « Assistant »
 - succès → toast, état « Désactivé » ; appels et messages ne reçoivent plus de réponse
 - non responsable → pas d'interrupteur (ni dans le menu « ⋮ »), état affiché par le badge
 - solution non payée ou hors téléphonie / messagerie → interrupteur absent

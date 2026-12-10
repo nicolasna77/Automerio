@@ -20,17 +20,13 @@ import {
   asStringArray,
   canPauseService,
   MESSAGING_SERVICE_SLUGS,
-  needsFacebookConnection,
-  needsInstagramConnection,
-  needsPhoneNumber,
-  needsWhatsAppConnection,
   TELEPHONY_SERVICE_SLUGS,
 } from "@/lib/catalog";
-import { AssistantToggle } from "@/app/[locale]/dashboard/assistant-toggle";
 import { QuotaMeter } from "@/app/[locale]/dashboard/quota-meter";
 import { UsageNote } from "@/app/[locale]/dashboard/subscriptions/usage-gauge";
 import { pausesAtLimit } from "@/lib/usage-cap";
 import { ServiceGlyphBadge } from "@/components/service-glyph";
+import { StatusBadge } from "@/components/status-badge";
 import { BookingsCalendar } from "@/components/bookings-calendar";
 import { toCalendarBookings } from "@/lib/bookings";
 import { ServiceProgress } from "@/app/[locale]/dashboard/service-progress";
@@ -41,7 +37,6 @@ import {
   ServiceLiveCard,
 } from "@/app/[locale]/dashboard/service-detail-table";
 import { ServiceActivityTabs } from "@/app/[locale]/dashboard/service-activity-tabs";
-import { TestCallCard } from "@/app/[locale]/dashboard/test-call-card";
 import { isDemoCallAvailable } from "@/lib/demo-call";
 import { ConversationHistory } from "@/app/[locale]/dashboard/conversation-history";
 import { ServiceDetailActions } from "@/app/[locale]/dashboard/service-detail-actions";
@@ -52,9 +47,9 @@ import {
 import { CONNECTORS_SECTION_ID } from "@/app/[locale]/dashboard/billing-section";
 import { getSubscriptionFor } from "@/lib/subscriptions";
 import { PageBreadcrumbs, PageShell } from "@/components/page-shell";
-import { CallStatsCard } from "@/app/[locale]/dashboard/call-stats-card";
-import { loadCallStats } from "@/lib/call-stats-server";
 import { ServiceCallbacksBanner } from "@/app/[locale]/dashboard/pending-callbacks";
+import { ServiceActivity } from "@/app/[locale]/dashboard/service-activity";
+import { loadServiceActivity } from "@/lib/service-activity-server";
 
 export const generateMetadata = titleMetadata("serviceDetail");
 
@@ -116,13 +111,6 @@ export default async function ServiceDetailPage({
   const isMessaging = MESSAGING_SERVICE_SLUGS.has(item.service.slug);
   const isTelephony = TELEPHONY_SERVICE_SLUGS.has(item.service.slug);
   const showSetup = !isSetupComplete(item);
-  // L'assistant ne peut répondre qu'une fois son canal en place : un numéro
-  // pour le téléphone, un compte relié pour une messagerie.
-  const channelReady =
-    !needsPhoneNumber(item) &&
-    !needsWhatsAppConnection(item) &&
-    !needsFacebookConnection(item) &&
-    !needsInstagramConnection(item);
   // Agenda facultatif : une fois la solution en service sans agenda, une
   // alerte propose de le connecter depuis l'onglet Connecteurs.
   const suggestsCalendar =
@@ -155,18 +143,15 @@ export default async function ServiceDetailPage({
         Boolean(b.googleEventId || b.externalBookingId),
     });
 
-  // Activité des 30 derniers jours : seulement une fois les appels arrivés
-  // (numéro attribué). Horaires du standard ou de la prise de rendez-vous.
-  const callStats = hasLiveCalls(item)
-    ? await loadCallStats(item.clientServiceId, item.configuration)
+  // Activité (1 jour, 7 jours, 30 jours) à côté du quota, à la place de
+  // l'ancien interrupteur de l'assistant, passé dans le menu « ⋮ » de
+  // l'en-tête : appels reçus ou réponses de l'assistant.
+  const activity = pausable
+    ? await loadServiceActivity(item.clientServiceId, isTelephony ? "calls" : "messages")
     : null;
 
-  // Le tarif et le quota sont dans le sous-titre : seule la carte d'essai
-  // reste à côté de l'activité.
-  const testCall =
-    isLive && isDemoCallAvailable() ? (
-      <TestCallCard clientServiceId={item.clientServiceId} />
-    ) : null;
+  // Appel d'essai : dans le menu « ⋮ » de l'en-tête, en fenêtre.
+  const testCall = isLive && isDemoCallAvailable();
 
   return (
     <PageShell size="wide">
@@ -195,7 +180,7 @@ export default async function ServiceDetailPage({
               {/* Actions en haut à droite ; l'état de l'assistant est dans
                   sa carte, à côté du quota. */}
               <div className="flex shrink-0 items-start">
-                <ServiceDetailActions item={item} />
+                <ServiceDetailActions item={item} pausable={pausable && canManage} testCall={testCall} />
               </div>
             </div>
 
@@ -208,6 +193,14 @@ export default async function ServiceDetailPage({
               {item.service.description}
             </p>
 
+            {/* L'interrupteur est dans le menu « ⋮ » : l'état « En pause »
+                reste lisible sous le titre. */}
+            {pausable && item.pausedAt !== null && (
+              <div className="mt-2">
+                <StatusBadge status={item.status} pausedAt={item.pausedAt} />
+              </div>
+            )}
+
             {/* Où en est la solution, avant ce qu'elle consomme : la frise
                 tant qu'elle n'est pas active. */}
             {showProgress && (
@@ -218,56 +211,50 @@ export default async function ServiceDetailPage({
               </div>
             )}
 
-            {/* Le quota de la période (une fois la mise en service terminée)
-                et l'état de l'assistant, sans carte : côte à côte quand
-                l'en-tête a la place, l'un sous l'autre sinon. */}
-            {(quota || pausable) && (
-              <div
-                className={cn(
-                  "mt-5 grid items-start gap-x-12 gap-y-5",
-                  quota && pausable ? "@2xl/header:grid-cols-2" : "max-w-md",
-                )}
-              >
-                {quota && (
-                  <dl className="min-w-0 text-sm">
-                    <dt className="text-sm font-semibold text-foreground">
-                      {t("summary.quota")}
-                    </dt>
-                    <dd className="mt-2">
-                      <QuotaMeter
-                        cap={quota.cap}
-                        consumedUnits={quota.consumedUnits}
-                        variant="stacked"
-                      />
-                    </dd>
-                    <dd>
-                      <UsageNote
-                        cap={quota.cap}
-                        consumedUnits={quota.consumedUnits}
-                        overageCents={quota.overageCents}
-                        pausesAtLimit={pausesAtLimit(
-                          quota.cap,
-                          quota.overageAllowed,
-                        )}
-                        className="mt-1.5"
-                      />
-                    </dd>
-                  </dl>
-                )}
-                {pausable && (
-                  <AssistantToggle
-                    clientServiceId={item.clientServiceId}
-                    name={item.name}
-                    paused={item.pausedAt !== null}
-                    canManage={canManage}
-                    channel={isTelephony ? "calls" : "messages"}
-                    ready={channelReady}
-                  />
-                )}
-              </div>
-            )}
           </div>
         </div>
+      {/* Sous le titre, sur toute la largeur de l'en-tête (aligné sur
+          l'icône) : le quota de la période (une fois la mise en service terminée)
+          et la carte Activité : côte à côte quand
+          l'en-tête a la place, l'un sous l'autre sinon. */}
+      {(quota || activity) && (
+        <div
+          className={cn(
+            "mt-5 grid items-start gap-x-12 gap-y-5",
+            quota && activity ? "@2xl/header:grid-cols-2" : "max-w-md",
+          )}
+        >
+          {quota && (
+            <dl className="min-w-0 self-center text-sm">
+              <dt className="text-sm font-semibold text-foreground">
+                {t("summary.quota")}
+              </dt>
+              <dd className="mt-2">
+                <QuotaMeter
+                  cap={quota.cap}
+                  consumedUnits={quota.consumedUnits}
+                  variant="stacked"
+                />
+              </dd>
+              <dd>
+                <UsageNote
+                  cap={quota.cap}
+                  consumedUnits={quota.consumedUnits}
+                  overageCents={quota.overageCents}
+                  pausesAtLimit={pausesAtLimit(
+                    quota.cap,
+                    quota.overageAllowed,
+                  )}
+                  className="mt-1.5"
+                />
+              </dd>
+            </dl>
+          )}
+          {activity && (
+            <ServiceActivity activity={activity} channel={isTelephony ? "calls" : "messages"} />
+          )}
+        </div>
+      )}
       </header>
 
       {/* Appels à rappeler de cette solution, en bandeau sous l'en-tête :
@@ -322,13 +309,8 @@ export default async function ServiceDetailPage({
       )}
 
       {hasMainColumn ? (
-        <div
-          className={cn(
-            "mt-8 grid items-start gap-6",
-            testCall && "lg:grid-cols-3",
-          )}
-        >
-          <div className={cn("min-w-0 space-y-6", testCall && "lg:col-span-2")}>
+        <div className="mt-8">
+          <div className="min-w-0 space-y-6">
             {showSetup && (
               <ServiceSetupCard item={item} canManage={canManage} />
             )}
@@ -364,17 +346,9 @@ export default async function ServiceDetailPage({
             {isMessaging && (
               <ConversationHistory clientServiceId={item.clientServiceId} />
             )}
-            {callStats && <CallStatsCard stats={callStats} />}
           </div>
-          {testCall && (
-            <aside aria-label={t("aside")} className="min-w-0 space-y-6">
-              {testCall}
-            </aside>
-          )}
         </div>
-      ) : (
-        testCall && <div className="mt-8 max-w-xl">{testCall}</div>
-      )}
+      ) : null}
     </PageShell>
   );
 }

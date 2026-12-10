@@ -4,12 +4,44 @@ import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { PhoneCall, PhoneIncoming } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestTestCallAction } from "./test-call-actions";
 
-export function TestCallCard({ clientServiceId }: { clientServiceId: string }) {
+// Appel d'essai, dans une fenêtre ouverte depuis le menu « ⋮ » de l'en-tête
+// d'une solution : le client saisit son numéro, l'assistant l'appelle avec
+// les réglages actuels. Le formulaire repart de zéro à chaque ouverture.
+export function TestCallDialog({
+  clientServiceId,
+  open,
+  onOpenChange,
+}: {
+  clientServiceId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("Dashboard.service.testCall");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
+        </DialogHeader>
+        {open && <TestCallForm clientServiceId={clientServiceId} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TestCallForm({ clientServiceId }: { clientServiceId: string }) {
   const t = useTranslations("Dashboard.service.testCall");
   const phoneId = useId();
   const errorId = useId();
@@ -40,14 +72,7 @@ export function TestCallCard({ clientServiceId }: { clientServiceId: string }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h2" className="text-base">
-          {t("title")}
-        </CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div>
         {called ? (
           <div role="status" className="flex items-start gap-3 rounded-2xl bg-primary/5 p-4">
             <PhoneIncoming className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -68,8 +93,8 @@ export function TestCallCard({ clientServiceId }: { clientServiceId: string }) {
           <form onSubmit={handleSubmit} noValidate className="space-y-3">
             <div className="space-y-2">
               <Label htmlFor={phoneId}>{t("phoneLabel")}</Label>
-              {/* Carte étroite (colonne latérale) : le champ et le bouton
-                  s'empilent, l'exemple de numéro reste lisible en entier. */}
+              {/* Fenêtre étroite : le champ et le bouton s'empilent,
+                  l'exemple de numéro reste lisible en entier. */}
               <div className="flex flex-col gap-2">
                 <Input
                   ref={inputRef}
@@ -83,6 +108,7 @@ export function TestCallCard({ clientServiceId }: { clientServiceId: string }) {
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}
                   disabled={isPending}
+                  autoFocus
                 />
                 <Button type="submit" loading={isPending}>
                   {!isPending && <PhoneCall aria-hidden="true" data-icon="inline-start" />}
@@ -97,7 +123,6 @@ export function TestCallCard({ clientServiceId }: { clientServiceId: string }) {
             )}
           </form>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }
