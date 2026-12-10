@@ -86,6 +86,12 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   « Rappeler » et « Traité » ; disparaît quand tout est traité. La carte de la
   vue d'ensemble garde ceux de toutes les solutions.
 - Appels reçus, calendrier, conversations selon le type de solution.
+- Appels reçus : filtres Tous / À traiter / Traités (ouvert sur « À traiter »
+  quand des appels attendent), sélecteur de jour, appels groupés par jour
+  (Aujourd'hui, Hier, puis la date), heure et durée en DM Mono. Ligne : motif,
+  nom et numéro, badges ; un appel à rappeler porte « Rappeler » et « Traité »
+  sans être déplié. Déplié : résumé, devis, « À faire », Rappeler, Marquer
+  comme traité / Rouvrir, Voir la transcription.
 - Vide : « aucun appel ce mois-ci », état vide du calendrier, des conversations.
 - Chargement : squelettes (`loading.tsx`).
 - Suggestion d'agenda (téléphonie avec rendez-vous, sans agenda) : refermable,

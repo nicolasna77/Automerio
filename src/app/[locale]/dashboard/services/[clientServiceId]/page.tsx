@@ -317,7 +317,7 @@ export default async function ServiceDetailPage({
             {/* Appels et calendrier ensemble : deux onglets d'une même carte. */}
             {showBookings && hasLiveCalls(item) ? (
               <ServiceActivityTabs
-                calls={<ServiceCallsContent item={item} />}
+                calls={<ServiceCallsContent item={item} organizationId={organization.id} />}
                 calendar={
                   <BookingsCalendar
                     scheduled={scheduledBookings}
@@ -326,7 +326,7 @@ export default async function ServiceDetailPage({
                 }
               />
             ) : (
-              <ServiceLiveCard item={item} />
+              <ServiceLiveCard item={item} organizationId={organization.id} />
             )}
             {showBookings && !hasLiveCalls(item) && (
               <Card>

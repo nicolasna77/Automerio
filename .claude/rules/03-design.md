@@ -87,7 +87,8 @@ Thème clair et sombre (next-themes).
   droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
   quota (sans carte) et carte Activité (onglets 1 j / 7 j / 30 j, courbe)
   côte à côte sur toute la largeur ; puis appels, calendrier, conversations sur
-  une seule colonne.
+  une seule colonne. Liste des appels sans carte par ligne : filets entre les
+  lignes, intertitre par jour, « À rappeler » en couleur attention.
 - **Réglages** : onglets à gauche, fiches « libellé / valeur / action ».
 
 ## Mouvement
