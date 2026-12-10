@@ -48,7 +48,8 @@ entreprise → valider
 - trop d'essais → message de limite (Upstash)
 
 ### Activer une solution
-`/dashboard/services/catalog` → carte → « Activer » →
+`/dashboard/services` → « Ajouter une solution » (fenêtre avec le catalogue ;
+page `/dashboard/services/catalog` pour une première solution) → « Activer » →
 `/dashboard/services/activate/[slug]` : nom, besoin, volume (téléphonie),
 récapitulatif, code promo → « Payer » → Stripe Checkout
 - paiement réussi → retour `?checkout=success` ; `CheckoutNotice` attend le

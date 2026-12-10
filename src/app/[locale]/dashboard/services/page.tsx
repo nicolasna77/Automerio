@@ -1,10 +1,7 @@
 import { titleMetadata } from "@/i18n/metadata";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
-import { Plus } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { requireActiveOrganization } from "@/lib/organization";
 import { canManageOrganization } from "@/lib/client-service-access";
@@ -14,7 +11,10 @@ import { toMyServiceDTO } from "../get-my-service";
 import { CheckoutNotice } from "../checkout-notice";
 import { MyServices } from "../my-services";
 import { PageHeader, PageShell } from "@/components/page-shell";
-import { SolutionsTabs } from "./solutions-tabs";
+import { getCatalog } from "@/lib/get-catalog";
+import { isWaitlistMode } from "@/lib/launch-mode";
+import { AddSolutionDialog } from "./add-solution-dialog";
+import { ServiceCatalogGrid } from "./service-catalog-grid";
 import { CATALOGUE_PATH } from "./paths";
 
 export const generateMetadata = titleMetadata("myServices");
@@ -31,7 +31,7 @@ export default async function PrestationsPage({
     getLabels(),
   ]);
 
-  const [clientServices, subscriptions, canManage] = await Promise.all([
+  const [clientServices, subscriptions, canManage, services] = await Promise.all([
     db.clientService.findMany({
       where: { organizationId: organization.id },
       include: { service: true },
@@ -39,7 +39,9 @@ export default async function PrestationsPage({
     }),
     getMySubscriptions(organization.id),
     canManageOrganization(organization.id),
+    getCatalog(),
   ]);
+  const catalog = services.filter((s) => s.category === "COMMUNICATION");
   const myServices: MyServiceDTO[] = clientServices.map(toMyServiceDTO);
   const quotas = quotasByService(subscriptions);
 
@@ -61,14 +63,13 @@ export default async function PrestationsPage({
         title={t("title")}
         description={t("description")}
         actions={
-          <Link href={CATALOGUE_PATH} className={buttonVariants({ variant: "outline" })}>
-            <Plus aria-hidden="true" data-icon="inline-start" />
-            {t("add")}
-          </Link>
+          <AddSolutionDialog>
+            <p className="mb-4 text-sm text-muted-foreground">{t("catalog.vatNote")}</p>
+            <ServiceCatalogGrid services={catalog} showDetails={!isWaitlistMode()} />
+          </AddSolutionDialog>
         }
         className="mb-6"
       />
-      <SolutionsTabs myCount={myServices.length} />
 
       {checkoutStatus && (
         <div className="mb-8">

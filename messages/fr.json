@@ -1123,10 +1123,8 @@
       "title": "Solutions",
       "description": "Les automatisations que vous avez activées, et où en est chacune.",
       "add": "Ajouter une solution",
-      "tabs": {
-        "label": "Solutions",
-        "mine": "Mes solutions",
-        "catalog": "Catalogue"
+      "addDialog": {
+        "title": "Ajouter une solution"
       },
       "catalog": {
         "firstDescription": "Choisissez votre première automatisation : l'équipe l'installe pour vous.",

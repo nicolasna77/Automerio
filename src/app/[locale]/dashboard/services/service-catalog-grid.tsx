@@ -31,8 +31,9 @@ function sharedOffer(services: ServiceDTO[]) {
 }
 
 // Le catalogue, groupé par canal, en lignes compactes : nom, ce que fait la
-// solution, prix et volume inclus. Ce que l'entreprise a déjà est sur
-// l'onglet « Mes solutions » ; ici, toute solution s'active de la même façon.
+// solution, prix et volume inclus. Affiché dans la fenêtre « Ajouter une
+// solution » et sur la page Catalogue (première solution) ; toute solution
+// s'active de la même façon.
 // Le détail des tarifs (hors taxes, dépassement) se lit à l'activation.
 export function ServiceCatalogGrid({
   services,

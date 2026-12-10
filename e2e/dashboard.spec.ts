@@ -56,14 +56,17 @@ test.describe("depuis un visiteur", () => {
   });
 });
 
-test("les solutions actives et le catalogue sont deux onglets distincts", async ({ page }) => {
+test("« Ajouter une solution » ouvre le catalogue dans une fenêtre", async ({ page }) => {
   await page.goto("/dashboard/services");
-  const tabs = page.getByRole("navigation", { name: "Solutions" });
-  await expect(tabs.getByRole("link", { name: /^Mes solutions/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("region", { name: "Catalogue" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Solutions" })).toHaveCount(0);
 
-  await tabs.getByRole("link", { name: "Catalogue" }).click();
-  await page.waitForURL("**/dashboard/services/catalog");
-  await expect(page.getByRole("region", { name: "Catalogue" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Mes solutions" })).toHaveCount(0);
+  const add = page.getByRole("button", { name: "Ajouter une solution" });
+  await add.click();
+  const dialog = page.getByRole("dialog", { name: "Ajouter une solution" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Activer/ }).first()).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(add).toBeFocused();
 });

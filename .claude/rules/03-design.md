@@ -78,7 +78,8 @@ Thème clair et sombre (next-themes).
   « Tarifs », « FAQ » et « Contact ».
 - **Tableau de bord** : barre latérale, fil d'Ariane dans la barre du haut
   (jamais dans la page), `PageHeader` (titre 24 px, description).
-- **Liste des solutions** : tableau Solution / Statut / Quota / Tarif, puis un
+- **Liste des solutions** : sans onglet ; « Ajouter une solution » ouvre le
+  catalogue dans une fenêtre. Tableau Solution / Statut / Quota / Tarif, puis un
   menu « ⋮ » (réglages, assistant). Le tableau suit sa propre largeur
   (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
