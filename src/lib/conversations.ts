@@ -145,7 +145,7 @@ export async function getConversations(
     replyWindowClosesAt: replyWindowClosesAt(conversation.lastInboundAt)?.toISOString() ?? null,
     humanTakeover: conversation.humanTakeoverAt !== null,
     messageCount: conversation._count.messages,
-    messages: [...conversation.messages].reverse().map((message) => ({
+    messages: conversation.messages.toReversed().map((message) => ({
       id: message.id,
       author:
         message.direction === "INBOUND" ? "CONTACT" : message.sentById ? "HUMAN" : "ASSISTANT",
