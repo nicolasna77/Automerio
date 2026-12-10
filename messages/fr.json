@@ -1162,12 +1162,10 @@
         "columns": {
           "service": "Solution",
           "status": "Statut",
-          "price": "Tarif",
           "quota": "Quota"
         },
         "numberLabel": "Numéro : ",
         "seeDetail": ", voir le détail",
-        "noSubscription": "Sans abonnement",
         "paymentFailed": "Le dernier paiement a été refusé. <link>Mettez à jour votre moyen de paiement</link> pour éviter une interruption.",
         "todo": "À faire : ",
         "teamNote": "Note de l'équipe : ",

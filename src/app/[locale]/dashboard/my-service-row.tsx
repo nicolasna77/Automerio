@@ -5,7 +5,6 @@ import { MessageSquareText, Phone, TriangleAlert } from "lucide-react";
 import { SETUP_ANCHOR, TELEPHONY_SERVICE_SLUGS, canPauseService, formatDate, type MyServiceDTO } from "@/lib/catalog";
 import { buttonVariants } from "@/components/ui/button";
 import { formatFrenchPhone } from "@/lib/phone-format";
-import { MonthlyPrice } from "@/components/monthly-price";
 import { StatusBadge } from "@/components/status-badge";
 import { ServiceGlyph } from "@/components/service-glyph";
 import { ResumeCheckoutButton } from "./resume-checkout-button";
@@ -14,10 +13,11 @@ import { UsageCounter } from "./usage-counter";
 import { QuotaMeter, type QuotaState } from "./quota-meter";
 
 // Colonnes partagées avec l'en-tête du tableau (SolutionsTable) : solution,
-// statut, quota, tarif, puis le menu « ⋮ » (réglages, assistant). Le numéro, propre à
+// statut, quota, puis le menu « ⋮ » (réglages, assistant). Pas de prix : il
+// se lit dans Facturation et à l'activation. Le numéro, propre à
 // la téléphonie, s'affiche sous le nom plutôt que dans une colonne vide pour
 // toutes les autres solutions.
-export const SOLUTION_COLUMNS = "minmax(0,1fr) 9rem 12rem 8.5rem 2.75rem";
+export const SOLUTION_COLUMNS = "minmax(0,1fr) 9rem 12rem 2.75rem";
 
 // Une solution dans la liste : toute la ligne ouvre le détail ; les réglages
 // et l'interrupteur de l'assistant sont dans le menu « ⋮ » de la ligne.
@@ -47,12 +47,11 @@ export function MyServiceRow({
   // compteur d'appels du mois.
   const showCallCount =
     !quota && status === "ACTIVE" && TELEPHONY_SERVICE_SLUGS.has(service.slug);
-  const price = service.monthlyPriceCents;
 
   return (
     <li className="group/row relative transition-colors hover:bg-muted/40 has-[a[data-row-link]:focus-visible]:bg-muted/40">
       <div
-        className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 @4xl/solutions:grid-cols-(--solution-cols) @4xl/solutions:items-center"
+        className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 @3xl/solutions:grid-cols-(--solution-cols) @3xl/solutions:items-center"
         style={{ "--solution-cols": SOLUTION_COLUMNS } as React.CSSProperties}
       >
         <div className="flex min-w-0 items-start gap-3">
@@ -62,7 +61,7 @@ export function MyServiceRow({
           <div className="min-w-0 flex-1">
             {/* Place réservée aux boutons d'action, en haut à droite sur
                 mobile : la jauge, plus bas, garde toute la largeur. */}
-            <div className="pr-10 @4xl/solutions:pr-0">
+            <div className="pr-10 @3xl/solutions:pr-0">
               <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
                 <Link
                   data-row-link
@@ -93,7 +92,7 @@ export function MyServiceRow({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-9 @4xl/solutions:contents">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-9 @3xl/solutions:contents">
           {/* Le statut seul : l'interrupteur de l'assistant est dans le menu
               « ⋮ », le badge dit s'il est en pause. */}
           <div>
@@ -101,8 +100,8 @@ export function MyServiceRow({
           </div>
 
           {/* Colonne Quota : alignée d'une ligne à l'autre sur ordinateur ; sur
-              mobile, en pleine largeur sous le statut et le tarif. */}
-          <div className="order-last basis-full @4xl/solutions:order-none @4xl/solutions:basis-auto">
+              mobile, en pleine largeur sous le statut. */}
+          <div className="order-last basis-full @3xl/solutions:order-none @3xl/solutions:basis-auto">
             {quota ? (
               <QuotaMeter cap={quota.cap} consumedUnits={quota.consumedUnits} />
             ) : showCallCount ? (
@@ -110,23 +109,16 @@ export function MyServiceRow({
                 <UsageCounter clientServiceId={item.clientServiceId} variant="inline" />
               </div>
             ) : (
-              <span className="hidden text-sm text-muted-foreground @4xl/solutions:inline">
+              <span className="hidden text-sm text-muted-foreground @3xl/solutions:inline">
                 <span aria-hidden="true">—</span>
                 <span className="sr-only">{t("noQuota")}</span>
               </span>
             )}
           </div>
 
-          <div className="@4xl/solutions:text-right">
-            {price === null ? (
-              <span className="text-sm text-muted-foreground">{t("noSubscription")}</span>
-            ) : (
-              <MonthlyPrice cents={price} />
-            )}
-          </div>
         </div>
 
-        <div className="absolute top-3 right-2 z-10 flex items-center gap-0.5 @4xl/solutions:static @4xl/solutions:justify-self-end">
+        <div className="absolute top-3 right-2 z-10 flex items-center gap-0.5 @3xl/solutions:static @3xl/solutions:justify-self-end">
           <ServiceRowMenu item={item} pausable={pausable && canManage} paused={paused} />
         </div>
       </div>
