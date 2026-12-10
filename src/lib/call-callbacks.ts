@@ -2,17 +2,22 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { MISSED_CALL_TYPE, readMissedReason, type MissedCallReason } from "@/lib/missed-calls";
 
-export function pendingCallbacksWhere(organizationId: string): Prisma.UsageEventWhereInput {
+// Appels qui attendent un geste du client : suite à donner notée dans le
+// résumé, ou appel non décroché. Toute l'organisation, ou une seule de ses
+// solutions (bandeau de la page d'une solution) ; l'organisation reste
+// toujours dans le filtre.
+export function pendingCallbacksWhere(organizationId: string, clientServiceId?: string): Prisma.UsageEventWhereInput {
   return {
     status: "completed",
     handledAt: null,
     clientService: { organizationId },
+    ...(clientServiceId ? { clientServiceId } : {}),
     OR: [{ type: "call", callSummary: { followUp: { not: null } } }, { type: MISSED_CALL_TYPE }],
   };
 }
 
-export function countPendingCallbacks(organizationId: string): Promise<number> {
-  return db.usageEvent.count({ where: pendingCallbacksWhere(organizationId) });
+export function countPendingCallbacks(organizationId: string, clientServiceId?: string): Promise<number> {
+  return db.usageEvent.count({ where: pendingCallbacksWhere(organizationId, clientServiceId) });
 }
 
 export type PendingCallback = {
@@ -28,9 +33,13 @@ export type PendingCallback = {
   missedReason: MissedCallReason | null;
 };
 
-export async function listPendingCallbacks(organizationId: string, limit = 5): Promise<PendingCallback[]> {
+export async function listPendingCallbacks(
+  organizationId: string,
+  limit = 5,
+  clientServiceId?: string
+): Promise<PendingCallback[]> {
   const rows = await db.usageEvent.findMany({
-    where: pendingCallbacksWhere(organizationId),
+    where: pendingCallbacksWhere(organizationId, clientServiceId),
     orderBy: { occurredAt: "desc" },
     take: limit,
     select: {

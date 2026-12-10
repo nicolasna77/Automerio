@@ -73,6 +73,10 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
 - Quota de la période (solution active) et bloc « Assistant » côte à côte,
   sans carte ; l'un sous l'autre quand la place manque.
 - Pas encore active → frise Payé / En configuration / Actif.
+- Téléphonie avec des appels à rappeler → bandeau « Appels à rappeler » sous
+  l'en-tête (couleur attention), les trois plus récents de cette solution avec
+  « Rappeler » et « Traité » ; disparaît quand tout est traité. La carte de la
+  vue d'ensemble garde ceux de toutes les solutions.
 - Appels reçus, calendrier, conversations selon le type de solution.
 - Téléphonie avec numéro : carte « Activité des 30 derniers jours » (chiffres
   clés, appels par heure, motifs) ; sans appel, une phrase l'annonce.

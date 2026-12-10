@@ -1076,6 +1076,7 @@
         "hiddenNumber": "Numéro masqué",
         "callBack": "Rappeler",
         "others": "Les autres se trouvent sur la page de chaque solution.",
+        "othersBelow": "Les autres sont dans l'historique des appels, plus bas.",
         "markHandled": "Traité",
         "markHandledLabel": "Marquer comme traité : {label}",
         "updateError": "L'appel n'a pas pu être mis à jour.",
