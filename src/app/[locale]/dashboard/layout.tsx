@@ -4,6 +4,7 @@ import { WorkspaceLayout } from "@/components/workspace-layout";
 import { db } from "@/lib/db";
 import { isAdmin, requireUser } from "@/lib/session";
 import { requireActiveOrganization } from "@/lib/organization";
+import { getOrganizationTeam } from "@/lib/organization-team";
 import { getClientNotifications } from "@/lib/notifications";
 import { countPendingCallbacks } from "@/lib/call-callbacks";
 import { TELEPHONY_SERVICE_SLUGS } from "@/lib/catalog";
@@ -17,7 +18,7 @@ export default async function DashboardLayout({
     requireUser(),
     requireActiveOrganization(),
   ]);
-  const [openHelpRequestCount, pendingCallbackCount, notifications, telephonyCount, bookingCount] = await Promise.all([
+  const [openHelpRequestCount, pendingCallbackCount, notifications, telephonyCount, bookingCount, team] = await Promise.all([
     db.helpRequest.count({
       where: { organizationId: active.id, status: "OPEN" },
     }),
@@ -38,6 +39,9 @@ export default async function DashboardLayout({
       },
     }),
     db.booking.count({ where: { clientService: { organizationId: active.id } }, take: 1 }),
+    // Équipe de l'organisation active, pour la fenêtre « Réglages de
+    // l'organisation » ouverte depuis la barre latérale.
+    getOrganizationTeam(active.id, session.user.id),
   ]);
 
   const [tNav, tTitles] = await Promise.all([
@@ -64,6 +68,7 @@ export default async function DashboardLayout({
           isAdmin={isAdmin(session.user)}
           activeOrganization={active}
           organizations={organizations}
+          team={team}
           openHelpRequestCount={openHelpRequestCount}
           pendingCallbackCount={pendingCallbackCount}
           showCalendar={telephonyCount > 0 || bookingCount > 0}

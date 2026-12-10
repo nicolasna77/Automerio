@@ -4,18 +4,15 @@ import { UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader, PageShell } from "@/components/page-shell";
 import { EmptyState } from "@/components/empty-state";
-import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { requireActiveOrganization } from "@/lib/organization";
-import { formatDate } from "@/lib/catalog";
-import { isOrganizationManager } from "@/lib/organization-roles";
+import { getOrganizationTeam } from "@/lib/organization-team";
 import { TeamMembers } from "./team-members";
 import { PendingInvitations } from "./pending-invitations";
-import { InviteForm } from "./invite-form";
+import { OrganizationSettingsButton } from "./organization-settings-button";
 import { OrganizationPicker } from "./organization-picker";
 
 export const generateMetadata = titleMetadata("organization");
@@ -28,31 +25,9 @@ export default async function OrganisationPage() {
     getLabels(),
   ]);
 
-  const [members, invitations] = await Promise.all([
-    db.member.findMany({
-      where: { organizationId: organization.id },
-      select: {
-        id: true,
-        role: true,
-        createdAt: true,
-        userId: true,
-        user: { select: { name: true, email: true } },
-      },
-      orderBy: { createdAt: "asc" },
-    }),
-    db.invitation.findMany({
-      where: { organizationId: organization.id, status: "pending" },
-      select: { id: true, email: true, role: true, expiresAt: true },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
-
-  const me = members.find((m) => m.userId === session.user.id);
-  const canManage = me ? isOrganizationManager(me.role) : false;
+  const team = await getOrganizationTeam(organization.id, session.user.id);
+  const { members, invitations, myRole, canManage, canTransfer } = team;
   const isAlone = members.length === 1 && invitations.length === 0;
-
-  const myRoles = me?.role.split(",").map((part) => part.trim()) ?? [];
-  const myRole = ["owner", "admin", "member"].find((role) => myRoles.includes(role));
 
   return (
     <PageShell size="content">
@@ -68,12 +43,11 @@ export default async function OrganisationPage() {
           </>
         }
         actions={
-          canManage && (
-            <Button variant="outline" nativeButton={false} render={<a href="#invite" />}>
-              <UserPlus aria-hidden="true" data-icon="inline-start" />
-              {t("invite")}
-            </Button>
-          )
+          <OrganizationSettingsButton
+            organization={organization}
+            team={team}
+            canDelete={organizations.length > 1}
+          />
         }
       />
 
@@ -95,15 +69,8 @@ export default async function OrganisationPage() {
                 <TeamMembers
                   organizationId={organization.id}
                   canManage={canManage}
-                  canTransfer={myRole === "owner"}
-                  members={members.map((m) => ({
-                    id: m.id,
-                    role: m.role,
-                    name: m.user.name,
-                    email: m.user.email,
-                    joinedAt: formatDate(m.createdAt),
-                    isMe: m.userId === session.user.id,
-                  }))}
+                  canTransfer={canTransfer}
+                  members={members}
                 />
               </CardContent>
             </Card>
@@ -120,28 +87,13 @@ export default async function OrganisationPage() {
                 <PendingInvitations
                   organizationId={organization.id}
                   canManage={canManage}
-                  invitations={invitations.map((invitation) => ({
-                    id: invitation.id,
-                    email: invitation.email,
-                    role: invitation.role ?? "member",
-                    expiresAt: formatDate(invitation.expiresAt),
-                  }))}
+                  invitations={invitations}
                 />
               </CardContent>
             </Card>
           </section>
         )}
 
-        {canManage && (
-          <section id="invite" aria-labelledby="invite-title" className="scroll-mt-20 space-y-3">
-            <SectionTitle id="invite-title">{t("invite")}</SectionTitle>
-            <Card>
-              <CardContent>
-                <InviteForm organizationId={organization.id} />
-              </CardContent>
-            </Card>
-          </section>
-        )}
       </div>
     </PageShell>
   );

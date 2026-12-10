@@ -29,7 +29,7 @@ Abréviations des droits : **M** membre de l'organisation, **R** responsable
 | `account` | providerId, accountId, password (haché), accessToken / refreshToken (chiffrés) | auth | auth |
 | `verification` | identifier, value, expiresAt | auth | auth |
 | `twoFactor` | secret, backupCodes, verified | auth | soi-même |
-| `organization` | name, slug, logo, stripeCustomerId, lastWeeklyDigestAt | M | R ; A |
+| `organization` | name, slug, logo (adresse publique de l'image sur Vercel Blob, ou vide), stripeCustomerId, lastWeeklyDigestAt | M | R ; A |
 | `member` | organizationId, userId, role (`owner`/`admin`/`member`) | M | R |
 | `invitation` | **email**, role, status, expiresAt, inviterId | M | R |
 | `subscription` | plan, referenceId, stripeSubscriptionId, status, periodStart / periodEnd | M | S (Stripe) |
@@ -82,6 +82,7 @@ peut pas être supprimée tant qu'elle a des solutions (`onDelete: Restrict`).
 | Donnée | Personne | Pourquoi | Peut-on s'en passer ? |
 |---|---|---|---|
 | Nom, e-mail, mot de passe (haché) | Client | Compte, connexion, notifications | Non |
+| Avatar de l'organisation (image) | Client | Reconnaître l'entreprise | Oui, facultatif ; effacé au retrait, au remplacement et à la suppression de l'organisation |
 | IP, navigateur (`session`) | Client | Sécurité des sessions | Non |
 | Numéro et nom de l'appelant, transcription, résumé | Client final du client | Rappeler, traiter la demande | Non (c'est le service) |
 | Nom et téléphone d'une réservation | Client final | Rendez-vous et commandes ; SMS de confirmation et de rappel (envoyés par Twilio) | Non ; le SMS se coupe par solution |
@@ -105,6 +106,7 @@ messages, réservations) et **responsable** pour les comptes clients.
 | Meta, Google | Comptes reliés par le client | — |
 | Resend | E-mails envoyés | [À CONFIRMER] |
 | Upstash | Compteurs de limite (clés techniques) | [À CONFIRMER] |
+| Vercel Blob | Avatars des organisations (images publiques, adresse non devinable) | [À CONFIRMER : région du magasin] |
 
 Liste publiée dans la politique de confidentialité
 (`src/content/fr/legal/privacy.tsx`).

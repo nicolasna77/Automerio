@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { slugify } from "@/lib/utils";
 
-export type OrganizationSummary = { id: string; name: string };
+export type OrganizationSummary = { id: string; name: string; logo: string | null };
 
 export type ActiveOrganizationContext = {
   active: OrganizationSummary;
@@ -15,7 +15,7 @@ export type ActiveOrganizationContext = {
 async function fetchMemberOrganizations(userId: string): Promise<OrganizationSummary[]> {
   const memberships = await db.member.findMany({
     where: { userId },
-    include: { organization: { select: { id: true, name: true } } },
+    include: { organization: { select: { id: true, name: true, logo: true } } },
     orderBy: { createdAt: "asc" },
   });
   return memberships.map((m) => m.organization);

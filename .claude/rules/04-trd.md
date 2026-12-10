@@ -18,6 +18,7 @@ explicite, jamais en cours de route.
 | Agenda | **Google Calendar** (OAuth), **Cal.com**, **Calendly** (clé API) | Les trois outils des clients |
 | E-mails | **Resend** + React Email | Transactionnels et bilan hebdomadaire |
 | Limitation de débit | **Upstash Redis** (`@upstash/ratelimit`) | Anti-abus réparti entre fonctions |
+| Fichiers | **Vercel Blob** (`@vercel/blob`), accès public | Avatars des organisations, servis sans passer par l'application |
 | Interface | **Tailwind CSS v4**, **shadcn** (style base-luma) sur **Base UI**, lucide-react, sonner, next-themes, recharts, react-day-picker | Voir `03-design.md` |
 | Traduction | **next-intl** (français par défaut) | Aucun texte en dur |
 | Tests | **Vitest** (unitaires), **Playwright** (bout en bout) | CI GitHub |
@@ -34,6 +35,7 @@ explicite, jamais en cours de route.
 | OpenAI | Facturé au token / à la minute audio [À CONFIRMER] |
 | Resend | [À CONFIRMER : offre, e-mails par jour] |
 | Upstash | [À CONFIRMER : offre, requêtes par jour] |
+| Vercel Blob | Stockage et transfert facturés à l'usage [À CONFIRMER : offre] |
 | Meta, Google, Cal.com, Calendly | Gratuit côté Automerio ; comptes du client |
 
 ## Variables d'environnement (noms seulement)
@@ -57,7 +59,7 @@ conversation). Liste de référence : `.env.example` ; vérification au démarra
   `NEXT_PUBLIC_META_MESSENGER_CONFIG_ID`, `INSTAGRAM_APP_ID`,
   `INSTAGRAM_APP_SECRET`, `INSTAGRAM_OAUTH_REDIRECT_URI`,
   `INSTAGRAM_OAUTH_STATE_SECRET`, `INSTAGRAM_COMMENT_REPLIES`
-- Autres : `RESEND_API_KEY`, `UPSTASH_REDIS_REST_URL`,
+- Autres : `RESEND_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `UPSTASH_REDIS_REST_URL`,
   `UPSTASH_REDIS_REST_TOKEN`, `USAGE_EVENTS_API_KEY`, `CRON_SECRET`,
   `WAITLIST_MODE`
 

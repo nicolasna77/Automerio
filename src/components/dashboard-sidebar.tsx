@@ -24,6 +24,7 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import type { OrganizationSummary } from "@/lib/organization";
+import type { OrganizationTeam } from "@/lib/organization-team";
 
 const ROOT = "/dashboard";
 
@@ -31,6 +32,7 @@ export function DashboardSidebar({
   isAdmin,
   activeOrganization,
   organizations,
+  team,
   openHelpRequestCount,
   pendingCallbackCount = 0,
   showCalendar = true,
@@ -40,6 +42,7 @@ export function DashboardSidebar({
   isAdmin: boolean;
   activeOrganization: OrganizationSummary;
   organizations: OrganizationSummary[];
+  team: OrganizationTeam;
   openHelpRequestCount: number;
   pendingCallbackCount?: number;
   // Le calendrier ne sert qu'aux solutions de téléphonie (rendez-vous pris
@@ -56,7 +59,7 @@ export function DashboardSidebar({
           href={ROOT}
           className="px-2 py-1 group-data-[collapsible=icon]:justify-center [&>span:last-child]:group-data-[collapsible=icon]:hidden"
         />
-        <OrganizationSwitcher active={activeOrganization} organizations={organizations} />
+        <OrganizationSwitcher active={activeOrganization} organizations={organizations} team={team} />
       </SidebarHeader>
       <SidebarSeparator />
       <SidebarContent>

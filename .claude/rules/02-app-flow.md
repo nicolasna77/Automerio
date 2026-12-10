@@ -114,8 +114,28 @@ Page d'une solution de messagerie → fil → reprendre la main → répondre
 - échec d'envoi Meta → toast d'erreur, message non enregistré comme envoyé
 
 ### Équipe
-`/dashboard/organization` → « Inviter » → e-mail et rôle → envoyer
+`/dashboard/organization` → « Réglages » (ou le sélecteur de la barre
+latérale) → onglet Membres → « Inviter un membre » : e-mail et rôle → envoyer
 - invité déjà membre → message ; invitation expirée → page d'invitation l'indique
+
+### Réglages de l'organisation
+Barre latérale → sélecteur d'organisation → « Réglages de « nom » », ou
+bouton « Réglages » de `/dashboard/organization` → fenêtre
+à deux onglets : Général (avatar, nom, suppression pour le propriétaire) et
+Membres (équipe, invitations en attente, inviter). La fenêtre reste ouverte
+après chaque action et se met à jour.
+- membre non responsable → tout est affiché en lecture, sans bouton
+
+Avatar : onglet Général → « Choisir une image » → l'image est
+recadrée en carré et réduite à 256 px dans le navigateur → envoyée
+- succès → toast, avatar à jour dans la barre latérale ; l'ancienne image est
+  effacée du stockage
+- « Retirer l'image » → retour à l'initiale, image effacée
+- fichier qui n'est pas une image, ou de plus de 5 Mo → message sous le bouton,
+  rien n'est envoyé
+- refus du serveur (format, taille, stockage indisponible) → message sous le
+  bouton, l'avatar ne change pas
+- organisation supprimée → son image est effacée du stockage
 
 ### Assistant de chat
 Bouton « Une question ? » en bas à droite (site public, tableau de bord

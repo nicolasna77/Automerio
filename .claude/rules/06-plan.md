@@ -60,6 +60,8 @@ en préproduction).
   de l'activité ; réservé aux responsables ; logo dans le sélecteur
   d'organisation et dans l'admin.
 - Mettre à jour `05-backend.md` (stockage du fichier, région) avant le code.
+- Avatar fait (Vercel Blob, accès public) ; reste la description et le logo
+  dans l'admin.
 - **Vérif** : je téléverse un logo, il apparaît dans la barre latérale ; un
   membre simple ne voit pas le formulaire.
 
