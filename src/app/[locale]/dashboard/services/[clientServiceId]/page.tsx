@@ -54,6 +54,7 @@ import { getSubscriptionFor } from "@/lib/subscriptions";
 import { PageBreadcrumbs, PageShell } from "@/components/page-shell";
 import { CallStatsCard } from "@/app/[locale]/dashboard/call-stats-card";
 import { loadCallStats } from "@/lib/call-stats-server";
+import { ServiceCallbacksBanner } from "@/app/[locale]/dashboard/pending-callbacks";
 
 export const generateMetadata = titleMetadata("serviceDetail");
 
@@ -268,6 +269,12 @@ export default async function ServiceDetailPage({
           </div>
         </div>
       </header>
+
+      {/* Appels à rappeler de cette solution, en bandeau sous l'en-tête :
+          ce qui attend le client passe avant le reste de la page. */}
+      {isTelephony && (
+        <ServiceCallbacksBanner organizationId={organization.id} clientServiceId={item.clientServiceId} />
+      )}
 
       {suggestsCalendar && (
         <CalendarSuggestion
