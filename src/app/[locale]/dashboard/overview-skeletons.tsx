@@ -66,3 +66,19 @@ export function SpendChartSkeleton() {
     </Card>
   );
 }
+
+export function OverviewActivitySkeleton() {
+  const t = useTranslations("Dashboard.overview.activity");
+  return (
+    <div role="status" aria-label={t("loading")} className="space-y-3">
+      <Skeleton className="h-5 w-56" />
+      <Card size="sm">
+        <CardContent>
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="mt-3 h-8 w-20" />
+          <Skeleton className="mt-3 h-44 w-full" />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

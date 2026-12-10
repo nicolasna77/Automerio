@@ -90,8 +90,8 @@ Priorité : **V1** = indispensable (en production), **Souhaitable**, **Plus tard
 - **V1** Garder le contact quand l'assistant ne décroche pas (pause, forfait
   épuisé) : SMS à l'appelant « nous vous rappelons », une fois par appelant
   toutes les 6 heures, vers un mobile, sauf si les SMS sont coupés. L'appel
-  apparaît « Appel non décroché » dans les appels et la vue d'ensemble, à
-  rappeler, sans compter dans le forfait.
+  apparaît « Appel non décroché » dans les appels de la solution et dans les
+  graphiques de la vue d'ensemble, à rappeler, sans compter dans le forfait.
 - Les SMS envoyés aux clients finaux sont inclus dans l'abonnement : ni
   refacturés, ni décomptés du forfait.
 
@@ -102,6 +102,12 @@ Priorité : **V1** = indispensable (en production), **Souhaitable**, **Plus tard
 - **V1** Voir l'activité d'une solution sur 1 jour, 7 jours ou 30 jours :
   appels reçus (téléphonie) ou réponses de l'assistant (messagerie), en
   total et en courbe.
+- **V1** Voir l'activité de toute l'organisation dans la vue d'ensemble :
+  appels reçus et réponses de l'assistant sur 1, 7 ou 30 jours ; sur
+  30 jours, ce que l'assistant a fait des appels (rendez-vous, commandes,
+  messages, transferts) et les heures des appels.
+- **V1** Repérer les appels à rappeler : pastille « N appels à rappeler » sur
+  la ligne de la solution dans le tableau des solutions.
 - **V1** Lire les conversations, reprendre la main, répondre soi-même (dans les
   24 h du dernier message du contact, règle Meta).
 - **V1** Suivre le quota de la période ; accepter ou refuser le dépassement ;

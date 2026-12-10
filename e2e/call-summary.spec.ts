@@ -84,8 +84,7 @@ test("un appel traité se lit en résumé, puis en transcription", async ({ page
   await call.click();
   await expect(call).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText("souhaite une intervention aujourd'hui")).toBeVisible();
-  // La suite à donner du détail de l'appel ; le bandeau « Appels à rappeler »
-  // en haut de la page répète la même phrase, sans le « À faire : ».
+  // La suite à donner, dans le détail de l'appel.
   await expect(page.getByText("À faire : Rappeler Mme Durand avant 18 h")).toBeVisible();
 
   await page.waitForTimeout(5_500);

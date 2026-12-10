@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/hooks/use-labels";
 import { Link } from "@/i18n/navigation";
-import { MessageSquareText, Phone, TriangleAlert } from "lucide-react";
+import { BellRing, MessageSquareText, Phone, TriangleAlert } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { SETUP_ANCHOR, TELEPHONY_SERVICE_SLUGS, canPauseService, formatDate, type MyServiceDTO } from "@/lib/catalog";
 import { buttonVariants } from "@/components/ui/button";
 import { formatFrenchPhone } from "@/lib/phone-format";
@@ -24,11 +25,15 @@ export const SOLUTION_COLUMNS = "minmax(0,1fr) 9rem 12rem 2.75rem";
 export function MyServiceRow({
   item,
   quota,
+  callbacks = 0,
   canManage,
   showPaymentIssue = true,
 }: {
   item: MyServiceDTO;
   quota: QuotaState | null;
+  // Appels à rappeler de cette solution : pastille sous le nom. La ligne
+  // ouvre la solution, dont la liste s'ouvre alors sur « À traiter ».
+  callbacks?: number;
   // Responsable de l'organisation : lui seul peut mettre l'assistant en pause.
   canManage: boolean;
   // false sur la vue d'ensemble, où une alerte en tête le signale déjà.
@@ -79,6 +84,14 @@ export function MyServiceRow({
                 {paused && item.pausedAt && t("pause.pausedSince", { date: formatDate(item.pausedAt) })}
                 {paused && status === "ACTIVE" ? null : labels.serviceStatus(item)}
               </p>
+              {callbacks > 0 && (
+                <p className="mt-1.5">
+                  <Badge variant="attention">
+                    <BellRing aria-hidden="true" data-icon="inline-start" />
+                    {t("callbacks", { count: callbacks })}
+                  </Badge>
+                </p>
+              )}
               {item.externalPhoneNumber && (
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                   <Phone className="size-3.5 shrink-0" aria-hidden="true" />

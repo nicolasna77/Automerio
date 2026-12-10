@@ -10,9 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { OverviewStats } from "./overview-stats";
 import { OverviewAttention } from "./overview-attention";
 import { OverviewServices } from "./overview-services";
-import { PendingCallbacks } from "./pending-callbacks";
+import { OverviewActivity } from "./overview-activity";
 import { SpendChart } from "./spend-chart";
-import { OverviewServicesSkeleton, OverviewStatsSkeleton, SpendChartSkeleton } from "./overview-skeletons";
+import { OverviewActivitySkeleton, OverviewServicesSkeleton, OverviewStatsSkeleton, SpendChartSkeleton } from "./overview-skeletons";
 import { PageShell } from "@/components/page-shell";
 
 export const generateMetadata = titleMetadata("dashboard");
@@ -32,17 +32,14 @@ export default async function DashboardPage() {
   return (
     <PageShell size="wide">
       {/* Pas d'en-tête visible : la page s'ouvre directement sur l'activité,
-          en commençant par ce qui demande une action (rappels, paiement
-          refusé, forfait presque consommé), puis les chiffres et les
-          solutions. Les blocs « À faire » n'existent que s'il y a quelque
+          en commençant par ce qui demande une action (paiement refusé,
+          forfait presque consommé), puis les chiffres, les solutions (avec
+          leurs appels à rappeler) et les graphiques d'activité. Les blocs « À faire » n'existent que s'il y a quelque
           chose à faire : pas de squelette qui disparaîtrait au chargement. */}
       <h1 className="sr-only">{t("dashboard")}</h1>
 
       {hasEverActivated ? (
         <div className="space-y-6">
-          <Suspense fallback={null}>
-            <PendingCallbacks organizationId={organization.id} />
-          </Suspense>
           <Suspense fallback={null}>
             <OverviewAttention organizationId={organization.id} />
           </Suspense>
@@ -51,6 +48,9 @@ export default async function DashboardPage() {
           </Suspense>
           <Suspense fallback={<OverviewServicesSkeleton />}>
             <OverviewServices organizationId={organization.id} />
+          </Suspense>
+          <Suspense fallback={<OverviewActivitySkeleton />}>
+            <OverviewActivity organizationId={organization.id} />
           </Suspense>
           <Suspense fallback={<SpendChartSkeleton />}>
             <SpendChart organizationId={organization.id} />

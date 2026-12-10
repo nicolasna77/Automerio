@@ -78,10 +78,16 @@ Thème clair et sombre (next-themes).
   « Tarifs », « FAQ » et « Contact ».
 - **Tableau de bord** : barre latérale, fil d'Ariane dans la barre du haut
   (jamais dans la page), `PageHeader` (titre 24 px, description).
+- **Vue d'ensemble** : section « Activité » qui reprend la carte Activité
+  d'une solution (onglets 1 j / 7 j / 30 j, courbe `--chart-1`) pour les
+  appels reçus et les réponses de l'assistant, puis, sur 30 jours, les
+  résultats des appels (jauges du quota) et les heures des appels (courbe) ;
+  tableau ou liste pour les lecteurs d'écran.
 - **Liste des solutions** : sans onglet ; « Ajouter une solution » ouvre le
   catalogue dans une fenêtre. Tableau Solution / Statut / Quota, sans prix
   (il se lit dans Facturation), puis un
-  menu « ⋮ » (réglages, assistant). Le tableau suit sa propre largeur
+  menu « ⋮ » (réglages, assistant). Appels à rappeler : pastille
+  `attention` avec cloche sous le nom. Le tableau suit sa propre largeur
   (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
   droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
