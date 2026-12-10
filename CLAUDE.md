@@ -21,7 +21,7 @@ Trois espaces :
 
 - **Next.js 16** (App Router, Turbopack, Server Components/Actions), React 19, TypeScript
 - **Prisma 7** + **PostgreSQL** (adapter `@prisma/adapter-pg`)
-- **better-auth 1.6.23** — email/mot de passe, plugin `admin` (rôles,
+- **better-auth 1.7.30** — email/mot de passe, plugin `admin` (rôles,
   bannissement, réinitialisation de mot de passe), plugin `organization`
   (une organisation = une entreprise du client), `@better-auth/stripe`
 - **Stripe** — une Checkout Session par prestation (frais de mise en place
