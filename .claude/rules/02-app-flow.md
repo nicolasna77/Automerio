@@ -82,9 +82,9 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   reste fermée (cookie).
 
 ### Désactiver l'assistant
-Bloc « Assistant » ou interrupteur du tableau → bascule
+Bloc « Assistant » de la page, ou menu « ⋮ » de la ligne dans la liste des solutions → bascule
 - succès → toast, état « Désactivé » ; appels et messages ne reçoivent plus de réponse
-- non responsable → pas d'interrupteur, état affiché
+- non responsable → pas d'interrupteur (ni dans le menu « ⋮ »), état affiché par le badge
 - solution non payée ou hors téléphonie / messagerie → interrupteur absent
 - erreur serveur → toast d'erreur, l'interrupteur revient à l'état réel
 

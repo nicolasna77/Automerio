@@ -219,107 +219,112 @@ export function ConversationInbox({
           )}
         </div>
       ) : (
-        <div
-          aria-busy={filtering}
-          className={cn(
-            "grid overflow-hidden rounded-lg border border-border transition-opacity duration-150 motion-reduce:transition-none md:h-[36rem] md:grid-cols-[17rem_minmax(0,1fr)]",
-            // Sur mobile, la liste seule prend la hauteur de ses fils (pas de
-            // grand vide sous trois conversations) ; un fil ouvert garde la
-            // hauteur fixe qui tient la zone de réponse en bas.
-            mobileView === "thread" ? "h-[36rem]" : "max-h-[36rem]",
-            filtering && "opacity-60"
-          )}
-        >
-          <nav
-            aria-label={t("listLabel")}
+        // Deux panneaux côte à côte seulement quand la carte a la place (liste
+        // de 17 rem et fil lisible), quelle que soit la largeur de l'écran :
+        // la barre latérale ouverte en prend une part.
+        <div className="@container/inbox">
+          <div
+            aria-busy={filtering}
             className={cn(
-              "min-h-0 overflow-y-auto border-border md:block md:border-r",
-              mobileView === "thread" && "hidden"
+              "grid overflow-hidden rounded-lg border border-border transition-opacity duration-150 motion-reduce:transition-none @2xl/inbox:h-[36rem] @2xl/inbox:grid-cols-[17rem_minmax(0,1fr)]",
+              // Sur mobile, la liste seule prend la hauteur de ses fils (pas de
+              // grand vide sous trois conversations) ; un fil ouvert garde la
+              // hauteur fixe qui tient la zone de réponse en bas.
+              mobileView === "thread" ? "h-[36rem]" : "max-h-[36rem]",
+              filtering && "opacity-60"
             )}
           >
-            <ul className="divide-y divide-border">
-              {conversations.map((conversation) => {
-                const last = conversation.messages.at(-1);
-                const isSelected = conversation.id === selected?.id;
-                const unanswered = needsReply(conversation);
-                return (
-                  <li key={conversation.id}>
-                    <button
-                      type="button"
-                      aria-current={isSelected ? "true" : undefined}
-                      onClick={() => {
-                        setSelectedId(conversation.id);
-                        setMobileView("thread");
-                      }}
-                      className={cn(
-                        "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-150 hover:bg-muted/40 focus-visible:focus-ring focus-visible:-outline-offset-2 motion-reduce:transition-none",
-                        // Fond léger et filet vert : « À répondre » garde un contraste suffisant.
-                        isSelected && "bg-muted/50 shadow-[inset_3px_0_0_var(--primary)]"
-                      )}
-                    >
-                      <span
+            <nav
+              aria-label={t("listLabel")}
+              className={cn(
+                "min-h-0 overflow-y-auto border-border @2xl/inbox:block @2xl/inbox:border-r",
+                mobileView === "thread" && "hidden"
+              )}
+            >
+              <ul className="divide-y divide-border">
+                {conversations.map((conversation) => {
+                  const last = conversation.messages.at(-1);
+                  const isSelected = conversation.id === selected?.id;
+                  const unanswered = needsReply(conversation);
+                  return (
+                    <li key={conversation.id}>
+                      <button
+                        type="button"
+                        aria-current={isSelected ? "true" : undefined}
+                        onClick={() => {
+                          setSelectedId(conversation.id);
+                          setMobileView("thread");
+                        }}
                         className={cn(
-                          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
-                          conversation.humanTakeover ? "bg-attention/15 text-attention" : "bg-primary/10 text-primary"
+                          "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-150 hover:bg-muted/40 focus-visible:focus-ring focus-visible:-outline-offset-2 motion-reduce:transition-none",
+                          // Fond léger et filet vert : « À répondre » garde un contraste suffisant.
+                          isSelected && "bg-muted/50 shadow-[inset_3px_0_0_var(--primary)]"
                         )}
-                        aria-hidden="true"
                       >
-                        {conversation.humanTakeover ? <Hand className="size-4" /> : <Bot className="size-4" />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="truncate font-mono text-sm font-medium tabular-nums text-foreground">
-                            {conversation.contact}
-                          </span>
-                          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                            {formatListTime(conversation.lastMessageAt)}
-                          </span>
-                        </span>
-                        {last && (
-                          <span
-                            className={cn(
-                              "mt-0.5 block truncate text-sm",
-                              unanswered ? "font-medium text-foreground" : "text-muted-foreground"
-                            )}
-                          >
-                            {authorPrefix(last.author, t)}
-                            {last.text}
-                          </span>
-                        )}
-                        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                          {conversation.humanTakeover ? t("youHaveControl") : t("assistantActive")}
-                          {unanswered && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-medium text-attention">{t("toAnswer")}</span>
-                            </>
+                        <span
+                          className={cn(
+                            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+                            conversation.humanTakeover ? "bg-attention/15 text-attention" : "bg-primary/10 text-primary"
                           )}
+                          aria-hidden="true"
+                        >
+                          {conversation.humanTakeover ? <Hand className="size-4" /> : <Bot className="size-4" />}
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="truncate font-mono text-sm font-medium tabular-nums text-foreground">
+                              {conversation.contact}
+                            </span>
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                              {formatListTime(conversation.lastMessageAt)}
+                            </span>
+                          </span>
+                          {last && (
+                            <span
+                              className={cn(
+                                "mt-0.5 block truncate text-sm",
+                                unanswered ? "font-medium text-foreground" : "text-muted-foreground"
+                              )}
+                            >
+                              {authorPrefix(last.author, t)}
+                              {last.text}
+                            </span>
+                          )}
+                          <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            {conversation.humanTakeover ? t("youHaveControl") : t("assistantActive")}
+                            {unanswered && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-medium text-attention">{t("toAnswer")}</span>
+                              </>
+                            )}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-          <section
-            aria-label={selected ? t("threadLabel", { contact: selected.contact }) : t("threadLabelEmpty")}
-            className={cn("min-h-0 min-w-0 flex-col md:flex", mobileView === "list" ? "hidden" : "flex")}
-          >
-            {selected ? (
-              <ConversationThread
-                key={selected.id}
-                conversation={selected}
-                visible={mobileView === "thread"}
-                onBack={() => setMobileView("list")}
-                day={dayParam}
-                onUpdate={applyActionResult}
-              />
-            ) : (
-              <p className="m-auto p-6 text-sm text-muted-foreground">{t("chooseOne")}</p>
-            )}
-          </section>
+            <section
+              aria-label={selected ? t("threadLabel", { contact: selected.contact }) : t("threadLabelEmpty")}
+              className={cn("min-h-0 min-w-0 flex-col @2xl/inbox:flex", mobileView === "list" ? "hidden" : "flex")}
+            >
+              {selected ? (
+                <ConversationThread
+                  key={selected.id}
+                  conversation={selected}
+                  visible={mobileView === "thread"}
+                  onBack={() => setMobileView("list")}
+                  day={dayParam}
+                  onUpdate={applyActionResult}
+                />
+              ) : (
+                <p className="m-auto p-6 text-sm text-muted-foreground">{t("chooseOne")}</p>
+              )}
+            </section>
+          </div>
         </div>
       )}
     </div>
@@ -401,7 +406,7 @@ function ConversationThread({
   return (
     <>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2.5 sm:px-4">
-        <Button variant="ghost" size="icon-sm" className="-ml-1 md:hidden" onClick={onBack} aria-label={t("back")}>
+        <Button variant="ghost" size="icon-sm" className="-ml-1 @2xl/inbox:hidden" onClick={onBack} aria-label={t("back")}>
           <ArrowLeft />
         </Button>
         <div className="min-w-0 flex-1">

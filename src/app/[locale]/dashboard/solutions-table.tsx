@@ -19,10 +19,14 @@ export function SolutionsTable({
 }) {
   const t = useTranslations("Dashboard.services.list");
   return (
-    <Card className="gap-0 py-0">
+    // La bascule en tableau suit la largeur du tableau lui-même, pas celle de
+    // l'écran : avec la barre latérale ouverte, une tablette ou un petit
+    // portable n'ont pas la place des quatre colonnes fixes (environ 710 px),
+    // et la colonne du nom s'écrasait. En dessous de 56 rem, la carte empilée.
+    <Card className="@container/solutions gap-0 py-0">
       <div
         aria-hidden="true"
-        className="hidden border-b border-border bg-muted/40 px-5 py-2.5 text-xs font-medium text-muted-foreground md:grid md:grid-cols-(--solution-cols) md:gap-6"
+        className="hidden border-b border-border bg-muted/40 px-5 py-2.5 text-xs font-medium text-muted-foreground @4xl/solutions:grid @4xl/solutions:grid-cols-(--solution-cols) @4xl/solutions:gap-6"
         style={{ "--solution-cols": SOLUTION_COLUMNS } as React.CSSProperties}
       >
         <span className="pl-9">{t("columns.service")}</span>

@@ -9,19 +9,18 @@ import { MonthlyPrice } from "@/components/monthly-price";
 import { StatusBadge } from "@/components/status-badge";
 import { ServiceGlyph } from "@/components/service-glyph";
 import { ResumeCheckoutButton } from "./resume-checkout-button";
-import { ServiceSettingsButton } from "./service-settings-button";
+import { ServiceRowMenu } from "./service-row-menu";
 import { UsageCounter } from "./usage-counter";
 import { QuotaMeter, type QuotaState } from "./quota-meter";
-import { PauseSwitch } from "./pause-switch";
 
 // Colonnes partagées avec l'en-tête du tableau (SolutionsTable) : solution,
-// statut, quota, tarif, puis réglages et menu d'actions. Le numéro, propre à
+// statut, quota, tarif, puis le menu « ⋮ » (réglages, assistant). Le numéro, propre à
 // la téléphonie, s'affiche sous le nom plutôt que dans une colonne vide pour
 // toutes les autres solutions.
-export const SOLUTION_COLUMNS = "minmax(0,1fr) 10.5rem 12rem 8.5rem 4.75rem";
+export const SOLUTION_COLUMNS = "minmax(0,1fr) 9rem 12rem 8.5rem 2.75rem";
 
-// Une solution dans la liste : toute la ligne ouvre le détail ; les actions
-// secondaires : les réglages ont leur bouton, la résiliation reste dans « ⋯ ».
+// Une solution dans la liste : toute la ligne ouvre le détail ; les réglages
+// et l'interrupteur de l'assistant sont dans le menu « ⋮ » de la ligne.
 export function MyServiceRow({
   item,
   quota,
@@ -53,7 +52,7 @@ export function MyServiceRow({
   return (
     <li className="group/row relative transition-colors hover:bg-muted/40 has-[a[data-row-link]:focus-visible]:bg-muted/40">
       <div
-        className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 md:grid-cols-(--solution-cols) md:items-center"
+        className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 @4xl/solutions:grid-cols-(--solution-cols) @4xl/solutions:items-center"
         style={{ "--solution-cols": SOLUTION_COLUMNS } as React.CSSProperties}
       >
         <div className="flex min-w-0 items-start gap-3">
@@ -63,8 +62,8 @@ export function MyServiceRow({
           <div className="min-w-0 flex-1">
             {/* Place réservée aux boutons d'action, en haut à droite sur
                 mobile : la jauge, plus bas, garde toute la largeur. */}
-            <div className="pr-20 md:pr-0">
-              <h3 className="line-clamp-2 text-sm font-semibold text-foreground md:line-clamp-1">
+            <div className="pr-10 @4xl/solutions:pr-0">
+              <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
                 <Link
                   data-row-link
                   href={`/dashboard/services/${item.clientServiceId}`}
@@ -94,19 +93,16 @@ export function MyServiceRow({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-9 md:contents">
-          {/* Le badge au-dessus de l'interrupteur, comme sur la page de la
-              solution. */}
-          <div className="flex flex-col items-start gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-9 @4xl/solutions:contents">
+          {/* Le statut seul : l'interrupteur de l'assistant est dans le menu
+              « ⋮ », le badge dit s'il est en pause. */}
+          <div>
             <StatusBadge status={status} pausedAt={item.pausedAt} />
-            {pausable && canManage && (
-              <PauseSwitch clientServiceId={item.clientServiceId} name={item.name} paused={paused} />
-            )}
           </div>
 
           {/* Colonne Quota : alignée d'une ligne à l'autre sur ordinateur ; sur
               mobile, en pleine largeur sous le statut et le tarif. */}
-          <div className="order-last basis-full md:order-none md:basis-auto">
+          <div className="order-last basis-full @4xl/solutions:order-none @4xl/solutions:basis-auto">
             {quota ? (
               <QuotaMeter cap={quota.cap} consumedUnits={quota.consumedUnits} />
             ) : showCallCount ? (
@@ -114,14 +110,14 @@ export function MyServiceRow({
                 <UsageCounter clientServiceId={item.clientServiceId} variant="inline" />
               </div>
             ) : (
-              <span className="hidden text-sm text-muted-foreground md:inline">
+              <span className="hidden text-sm text-muted-foreground @4xl/solutions:inline">
                 <span aria-hidden="true">—</span>
                 <span className="sr-only">{t("noQuota")}</span>
               </span>
             )}
           </div>
 
-          <div className="md:text-right">
+          <div className="@4xl/solutions:text-right">
             {price === null ? (
               <span className="text-sm text-muted-foreground">{t("noSubscription")}</span>
             ) : (
@@ -130,8 +126,8 @@ export function MyServiceRow({
           </div>
         </div>
 
-        <div className="absolute top-3 right-2 z-10 flex items-center gap-0.5 md:static md:justify-self-end">
-          <ServiceSettingsButton item={item} />
+        <div className="absolute top-3 right-2 z-10 flex items-center gap-0.5 @4xl/solutions:static @4xl/solutions:justify-self-end">
+          <ServiceRowMenu item={item} pausable={pausable && canManage} paused={paused} />
         </div>
       </div>
 

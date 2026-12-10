@@ -1184,12 +1184,16 @@
           "cardOnMessages": "Activé : il répond à vos messages.",
           "cardWaiting": "Activé : il répondra dès la fin de la mise en service.",
           "cardOff": "Désactivé : il ne répond plus. Réactivez-le quand vous voulez.",
-          "on": "Activé",
-          "off": "Désactivé",
           "pausedSince": "En pause depuis le {date}. ",
           "pausedToast": "{name} est en pause : l'assistant ne répond plus.",
           "resumedToast": "{name} est de nouveau en service.",
           "error": "Le changement n'a pas pu être appliqué."
+        },
+        "menu": {
+          "label": "Actions pour « {name} »",
+          "assistant": "Assistant",
+          "assistantOn": "Activé : il répond à vos clients.",
+          "assistantOff": "Désactivé : il ne répond plus."
         }
       }
     },

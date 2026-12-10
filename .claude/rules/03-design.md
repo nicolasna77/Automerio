@@ -56,8 +56,9 @@ Thème clair et sombre (next-themes).
 - **Carte** : `Card` (ombre légère, anneau 5 %), `size="sm"` pour les blocs compacts.
 - **Formulaire** : un `Label` par champ ; erreur sous le champ (`aria-invalid`,
   `aria-describedby`) et focus sur le champ.
-- **Interrupteur de l'assistant** : piste verte « Activé » / neutre
-  « Désactivé » (tableau) ; poignée à coche / croix (bloc Assistant).
+- **Interrupteur de l'assistant** : case cochable « Assistant » dans le menu
+  « ⋮ » de la ligne (liste des solutions), l'état écrit dessous ; poignée à
+  coche / croix (bloc Assistant).
 - **États vides** : `EmptyState`, une phrase qui dit quoi faire.
 - **Icônes** : lucide-react uniquement, 16 px dans le texte, 20 px en tête de bloc.
   Aucun emoji. Logos officiels pour WhatsApp, Messenger, Instagram, Google.
@@ -77,7 +78,9 @@ Thème clair et sombre (next-themes).
   « Tarifs », « FAQ » et « Contact ».
 - **Tableau de bord** : barre latérale, fil d'Ariane dans la barre du haut
   (jamais dans la page), `PageHeader` (titre 24 px, description).
-- **Liste des solutions** : tableau Solution / Statut / Quota / Tarif / Réglages.
+- **Liste des solutions** : tableau Solution / Statut / Quota / Tarif, puis un
+  menu « ⋮ » (réglages, assistant). Le tableau suit sa propre largeur
+  (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
   droite), quota et bloc Assistant côte à côte, sans carte, puis activité ; colonne
   latérale seulement pour l'appel d'essai.
