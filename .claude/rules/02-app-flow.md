@@ -16,7 +16,7 @@ Routes sous `src/app/[locale]` (français par défaut, sans préfixe).
 | `/dashboard/services/[id]`, `/dashboard/services/[id]/configuration` | Membre de l'organisation de la solution |
 | `/dashboard/calendar`, `/dashboard/help`, `/dashboard/profile` | Client |
 | `/dashboard/subscriptions`, `/dashboard/payments` | Client ; actions réservées aux responsables |
-| `/dashboard/organization` | Client ; inviter et changer les rôles : responsables |
+| `/dashboard/organization` (organisations) | Client ; modifier, inviter, changer les rôles : responsables ; supprimer : propriétaire |
 | `/admin/*` (users, services, promo-codes, calendar, help, waitlist, marketing, audit-log) | Rôle `ADMIN` |
 
 ## Règles de navigation
@@ -142,14 +142,28 @@ Page d'une solution de messagerie → fil → reprendre la main → répondre
 - hors fenêtre de 24 h Meta → envoi désactivé avec explication
 - échec d'envoi Meta → toast d'erreur, message non enregistré comme envoyé
 
+### Organisations
+`/dashboard/organization` : « Vos organisations », une ligne par
+organisation du client (avatar, nom, badge « Affichée », son rôle, membres,
+solutions non résiliées), puis l'équipe de l'organisation affichée.
+- « Créer une organisation » (en-tête) → fenêtre, nom → elle devient
+  l'organisation affichée
+- « Ouvrir » (autre organisation) → elle devient l'organisation affichée,
+  toute l'application suit
+- menu « ⋮ » → « Modifier » (ou « Voir les réglages » pour un membre) →
+  fenêtre des réglages de cette organisation
+- menu « ⋮ » → « Supprimer » (propriétaire seulement) → confirmation ;
+  solutions en cours ou dernière organisation → la fenêtre dit pourquoi et
+  ne propose que « Fermer » ; le serveur revérifie
+
 ### Équipe
-`/dashboard/organization` → « Réglages » (ou le sélecteur de la barre
-latérale) → onglet Membres → « Inviter un membre » : e-mail et rôle → envoyer
+`/dashboard/organization` → menu « ⋮ » de l'organisation → « Modifier » (ou
+le sélecteur de la barre latérale) → onglet Membres → « Inviter un membre » : e-mail et rôle → envoyer
 - invité déjà membre → message ; invitation expirée → page d'invitation l'indique
 
 ### Réglages de l'organisation
 Barre latérale → sélecteur d'organisation → « Réglages de « nom » », ou
-bouton « Réglages » de `/dashboard/organization` → fenêtre
+menu « ⋮ » d'une organisation sur `/dashboard/organization` → fenêtre
 à deux onglets : Général (avatar, nom, suppression pour le propriétaire) et
 Membres (équipe, invitations en attente, inviter). La fenêtre reste ouverte
 après chaque action et se met à jour.

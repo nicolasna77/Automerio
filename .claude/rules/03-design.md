@@ -83,6 +83,10 @@ Thème clair et sombre (next-themes).
   appels reçus et les réponses de l'assistant, puis, sur 30 jours, les
   résultats des appels (jauges du quota) et les heures des appels (courbe) ;
   tableau ou liste pour les lecteurs d'écran.
+- **Organisations** : « Créer une organisation » en action principale de
+  l'en-tête ; liste sans carte par ligne (filets), avatar, nom, badge
+  « Affichée », « Ouvrir » en `outline` et menu « ⋮ » (Modifier, Supprimer en
+  `destructive`, toujours confirmé) ; puis l'équipe de l'organisation affichée.
 - **Liste des solutions** : sans onglet ; « Ajouter une solution » ouvre le
   catalogue dans une fenêtre. Tableau Solution / Statut / Quota, sans prix
   (il se lit dans Facturation), puis un

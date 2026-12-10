@@ -13,17 +13,18 @@ test.afterEach(async () => {
   await db.invitation.deleteMany({ where: { email: invited } });
 });
 
-// Le formulaire d'invitation vit dans la fenêtre « Réglages de
-// l'organisation », onglet Membres (PR #241). Tant que cette PR n'est pas
-// fusionnée, il est encore dans la page : on ouvre la fenêtre seulement si
-// le bouton « Réglages » existe.
+// Le formulaire d'invitation vit dans les réglages de l'organisation
+// affichée : menu « ⋮ » de sa ligne sur la page Organisations, « Modifier »,
+// onglet Membres.
 async function openInviteForm(page: Page) {
   await page.goto("/dashboard/organization");
-  const settings = page.getByRole("button", { name: "Réglages", exact: true });
-  if (await settings.isVisible()) {
-    await settings.click();
-    await page.getByRole("dialog").getByRole("tab", { name: /Membres/ }).click();
-  }
+  const activeRow = page
+    .getByRole("list", { name: "Vos organisations" })
+    .getByRole("listitem")
+    .filter({ hasText: "Affichée" });
+  await activeRow.getByRole("button", { name: /^Actions pour / }).click();
+  await page.getByRole("menuitem", { name: "Modifier" }).click();
+  await page.getByRole("dialog").getByRole("tab", { name: /Membres/ }).click();
 }
 
 test("le responsable invite un collègue, l'invitation reste en attente", async ({ page }) => {
