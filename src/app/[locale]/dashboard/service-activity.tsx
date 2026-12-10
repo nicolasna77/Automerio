@@ -69,6 +69,7 @@ export function ServiceActivity({
               const buckets = activity[value];
               const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
               const data = buckets.map((bucket) => ({ ...bucket, label: slotLabel(bucket.start, value) }));
+              const interval = value === "week" ? 0 : value === "day" ? 5 : 6;
               return (
                 <TabsPanel key={value} value={value} className="mt-2">
                   <p className="flex flex-wrap items-baseline gap-x-2">
@@ -80,16 +81,24 @@ export function ServiceActivity({
                       {t(`period.${value}`)}
                     </span>
                   </p>
-                  <ChartContainer config={chartConfig} className="mt-2 aspect-auto h-24 w-full" aria-hidden="true">
-                    <AreaChart accessibilityLayer={false} data={data} margin={{ top: 4, right: 20, bottom: 0, left: 20 }}>
+                  {/* D'un bord à l'autre de la carte : la courbe touche ses côtés. */}
+                  <ChartContainer
+                    config={chartConfig}
+                    className="-mx-(--card-spacing) mt-2 aspect-auto h-24 w-auto"
+                    aria-hidden="true"
+                  >
+                    <AreaChart accessibilityLayer={false} data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
                       <CartesianGrid vertical={false} strokeDasharray="3 3" />
                       <XAxis
                         dataKey="label"
                         tickLine={false}
                         axisLine={false}
                         tickMargin={6}
-                        interval={value === "week" ? 0 : value === "day" ? 5 : 6}
-                        className="text-xs"
+                        interval={interval}
+                        tick={makeEdgeTick(
+                          data.map((slot) => slot.label),
+                          interval,
+                        )}
                       />
                       <ChartTooltip
                         cursor={false}
@@ -139,4 +148,47 @@ export function ServiceActivity({
       </CardContent>
     </Card>
   );
+}
+
+// Libellés de l'axe : près d'un bord, un libellé s'aligne dessus (avec la
+// marge de la carte) au lieu d'être coupé à moitié ; un voisin qu'il
+// recouvrirait est masqué, le détail reste dans l'infobulle. Largeur du texte
+// estimée (12 px).
+const EDGE = 16;
+const GAP = 8;
+const CHAR_WIDTH = 6.5;
+type TickProps = { x?: number | string; y?: number | string; width?: number | string; payload?: { value?: unknown; index?: number } };
+
+function makeEdgeTick(labels: string[], interval: number) {
+  const shown = labels.map((_, index) => index).filter((index) => index % (interval + 1) === 0);
+  const box = (index: number, axisWidth: number) => {
+    const x = labels.length > 1 ? (index / (labels.length - 1)) * axisWidth : axisWidth / 2;
+    const width = labels[index].length * CHAR_WIDTH;
+    if (x < width / 2 + EDGE) return { anchor: "start" as const, x: Math.max(x, EDGE), from: Math.max(x, EDGE), to: Math.max(x, EDGE) + width };
+    if (x > axisWidth - width / 2 - EDGE) {
+      const end = Math.min(x, axisWidth - EDGE);
+      return { anchor: "end" as const, x: end, from: end - width, to: end };
+    }
+    return { anchor: "middle" as const, x, from: x - width / 2, to: x + width / 2 };
+  };
+  return function EdgeTick({ y, width, payload }: TickProps) {
+    const index = payload?.index ?? 0;
+    const axisWidth = Number(width ?? 0);
+    if (!axisWidth || !labels[index]) return null;
+    const own = box(index, axisWidth);
+    const first = shown[0];
+    const last = shown[shown.length - 1];
+    if (index !== first && index !== last) {
+      const overlaps = [first, last].some((edge) => {
+        const other = box(edge, axisWidth);
+        return other.anchor !== "middle" && own.from < other.to + GAP && own.to > other.from - GAP;
+      });
+      if (overlaps) return null;
+    }
+    return (
+      <text x={own.x} y={Number(y ?? 0)} dy="0.71em" textAnchor={own.anchor} className="fill-muted-foreground text-xs">
+        {labels[index]}
+      </text>
+    );
+  };
 }
