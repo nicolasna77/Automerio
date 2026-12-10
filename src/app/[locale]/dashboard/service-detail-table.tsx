@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TELEPHONY_SERVICE_SLUGS, type MyServiceDTO } from "@/lib/catalog";
+import { countPendingCallbacks } from "@/lib/call-callbacks";
 import { CallActivity } from "./call-activity";
-import { UsageCounter } from "./usage-counter";
 
 // Les cartes d'activité de la page de détail d'une solution de téléphonie.
 
@@ -18,16 +18,21 @@ export function hasLiveCalls(item: MyServiceDTO): boolean {
 }
 
 // Contenu de « Appels reçus », seul ou dans l'onglet de la carte d'activité.
-export function ServiceCallsContent({ item }: { item: MyServiceDTO }) {
-  return (
-    <div className="space-y-4">
-      <UsageCounter clientServiceId={item.clientServiceId} />
-      <CallActivity clientServiceId={item.clientServiceId} />
-    </div>
-  );
+// Le nombre d'appels de la période est dans la carte Activité, plus haut :
+// pas de compteur ici. La liste s'ouvre sur « À traiter » quand des appels
+// attendent un geste.
+export async function ServiceCallsContent({
+  item,
+  organizationId,
+}: {
+  item: MyServiceDTO;
+  organizationId: string;
+}) {
+  const pending = await countPendingCallbacks(organizationId, item.clientServiceId);
+  return <CallActivity clientServiceId={item.clientServiceId} initialStatus={pending > 0 ? "todo" : "all"} />;
 }
 
-export function ServiceLiveCard({ item }: { item: MyServiceDTO }) {
+export function ServiceLiveCard({ item, organizationId }: { item: MyServiceDTO; organizationId: string }) {
   const t = useTranslations("Dashboard.service");
   if (!hasLiveCalls(item)) return null;
   return (
@@ -36,7 +41,7 @@ export function ServiceLiveCard({ item }: { item: MyServiceDTO }) {
         <CardTitle as="h2" className="text-base">{t("calls")}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ServiceCallsContent item={item} />
+        <ServiceCallsContent item={item} organizationId={organizationId} />
       </CardContent>
     </Card>
   );

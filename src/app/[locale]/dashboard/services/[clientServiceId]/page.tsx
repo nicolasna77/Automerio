@@ -47,7 +47,6 @@ import {
 import { CONNECTORS_SECTION_ID } from "@/app/[locale]/dashboard/billing-section";
 import { getSubscriptionFor } from "@/lib/subscriptions";
 import { PageBreadcrumbs, PageShell } from "@/components/page-shell";
-import { ServiceCallbacksBanner } from "@/app/[locale]/dashboard/pending-callbacks";
 import { ServiceActivity } from "@/app/[locale]/dashboard/service-activity";
 import { loadServiceActivity } from "@/lib/service-activity-server";
 
@@ -257,12 +256,6 @@ export default async function ServiceDetailPage({
       )}
       </header>
 
-      {/* Appels à rappeler de cette solution, en bandeau sous l'en-tête :
-          ce qui attend le client passe avant le reste de la page. */}
-      {isTelephony && (
-        <ServiceCallbacksBanner organizationId={organization.id} clientServiceId={item.clientServiceId} />
-      )}
-
       {suggestsCalendar && (
         <CalendarSuggestion
           clientServiceId={item.clientServiceId}
@@ -317,7 +310,7 @@ export default async function ServiceDetailPage({
             {/* Appels et calendrier ensemble : deux onglets d'une même carte. */}
             {showBookings && hasLiveCalls(item) ? (
               <ServiceActivityTabs
-                calls={<ServiceCallsContent item={item} />}
+                calls={<ServiceCallsContent item={item} organizationId={organization.id} />}
                 calendar={
                   <BookingsCalendar
                     scheduled={scheduledBookings}
@@ -326,7 +319,7 @@ export default async function ServiceDetailPage({
                 }
               />
             ) : (
-              <ServiceLiveCard item={item} />
+              <ServiceLiveCard item={item} organizationId={organization.id} />
             )}
             {showBookings && !hasLiveCalls(item) && (
               <Card>

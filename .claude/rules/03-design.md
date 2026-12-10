@@ -87,13 +87,14 @@ Thème clair et sombre (next-themes).
   droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
   quota (sans carte) et carte Activité (onglets 1 j / 7 j / 30 j, courbe)
   côte à côte sur toute la largeur ; puis appels, calendrier, conversations sur
-  une seule colonne.
+  une seule colonne. Liste des appels sans carte par ligne : filets entre les
+  lignes, intertitre par jour, « À rappeler » en couleur attention.
 - **Réglages** : onglets à gauche, fiches « libellé / valeur / action ».
 
 ## Mouvement
 
 Transitions de couleur et d'opacité (150 ms), ouverture des menus, chargement,
-traits du hero (en pause hors de l'écran), réponse de FAQ qui se déplie,
+traits du hero (en pause hors de l'écran), réponse de FAQ et détail d'un appel qui se déplient (200 ms, depuis leur ligne),
 pastille des onglets de l'accueil qui glisse (200 ms, sans rebond), défilement
 doux vers une section de la même page (lien `/#…`), bouton qui s'enfonce à
 l'appui, menus et panneau du chat qui partent de leur bouton, tiroirs mobiles

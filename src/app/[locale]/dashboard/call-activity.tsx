@@ -4,7 +4,7 @@ import { useLabels } from "@/hooks/use-labels";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/toast";
-import { AlertTriangle, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
+import { AlertTriangle, BellRing, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,6 +16,7 @@ import { setCallHandledAction } from "./call-actions";
 import { pollWhileVisible } from "@/lib/poll-while-visible";
 import { PollingStatus } from "@/components/polling-status";
 import { formatFrenchPhone } from "@/lib/phone-format";
+import { parisDayKey } from "@/lib/paris-day";
 
 const POLL_INTERVAL_MS = 5_000;
 
@@ -65,7 +66,7 @@ type CallsResponse = {
   truncated?: boolean;
 };
 
-type StatusFilter = "all" | "todo" | "done";
+export type StatusFilter = "all" | "todo" | "done";
 
 const STATUS_FILTERS: StatusFilter[] = ["all", "todo", "done"];
 
@@ -90,12 +91,13 @@ function formatElapsed(startedAt: string, t: CallsT): string {
   return formatDuration(seconds, t);
 }
 
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("fr-FR", {
-    day: "numeric",
-    month: "short",
+// Heure de l'appel, en heure de Paris : le jour est dans l'intertitre du
+// groupe.
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Europe/Paris",
   });
 }
 
@@ -186,9 +188,14 @@ function RecentCallItem({
     setHandledOverride(null);
   }
   const handled = handledOverride ?? call.handled;
-  const caller = call.summary?.callerName ?? (call.fromNumber ? formatFrenchPhone(call.fromNumber) : t("hiddenNumber"));
+  const name = call.summary?.callerName ?? null;
+  const number = call.fromNumber ? formatFrenchPhone(call.fromNumber) : null;
+  // Le titre dit pourquoi on a appelé ; à défaut, qui a appelé.
+  const hasReason = call.missed || Boolean(call.summary?.reason);
+  const title = call.missed ? t("missed.title") : (call.summary?.reason ?? name ?? number ?? t("hiddenNumber"));
   const hasDetail = call.summary !== null || call.quote !== null || call.missed;
-  const needsCallback = (call.missed || Boolean(call.summary?.followUp)) && !handled;
+  const expectsCallback = call.missed || Boolean(call.summary?.followUp);
+  const needsCallback = expectsCallback && !handled;
 
   function toggleHandled() {
     const next = !handled;
@@ -203,6 +210,13 @@ function RecentCallItem({
     });
   }
 
+  const callBackLink = call.fromNumber && (
+    <a href={`tel:${call.fromNumber}`} className={buttonVariants({ size: "sm" })}>
+      <Phone aria-hidden="true" data-icon="inline-start" />
+      {t("callBack")}
+    </a>
+  );
+
   const header = (
     <>
       {call.missed ? (
@@ -211,17 +225,19 @@ function RecentCallItem({
         <PhoneIncoming className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       )}
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="font-medium text-foreground">
-            {call.missed ? t("missed.title") : (call.summary?.reason ?? caller)}
-          </span>
-          <span className="text-xs tabular-nums text-muted-foreground">
-            {formatDateTime(call.occurredAt)}
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <span className="font-medium text-foreground">{title}</span>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {formatTime(call.occurredAt)}
             {!call.missed && ` · ${formatDuration(call.durationSec, t)}`}
           </span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {(call.missed || call.summary?.reason) && <span>{caller}</span>}
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          {/* Qui a appelé, quand le titre est le motif : le nom, puis le
+              numéro (à portée de main pour rappeler). */}
+          {hasReason && name && <span>{name}</span>}
+          {number && (hasReason || name) && <span className="font-mono tabular-nums">{number}</span>}
+          {hasReason && !name && !number && <span>{t("hiddenNumber")}</span>}
           {/* Urgence détectée par le résumé : mot et icône, pas la seule couleur. */}
           {call.summary?.urgent && (
             <Badge variant="attention" className="shrink-0">
@@ -235,8 +251,12 @@ function RecentCallItem({
               {t("quote.badge")}
             </Badge>
           )}
-          {needsCallback && <Badge className="shrink-0">{t("toCallBack")}</Badge>}
-          {handled && (call.missed || call.summary?.followUp) && (
+          {needsCallback && (
+            <Badge variant="attention" className="shrink-0">
+              {t("toCallBack")}
+            </Badge>
+          )}
+          {handled && expectsCallback && (
             <Badge variant="outline" className="shrink-0">
               {t("handled")}
             </Badge>
@@ -246,101 +266,122 @@ function RecentCallItem({
     </>
   );
 
-  if (!hasDetail) {
-    return <li className="flex items-start gap-2.5 rounded-2xl border border-border bg-card p-3 text-sm">{header}</li>;
-  }
-
   return (
-    <li className="rounded-2xl border border-border bg-card text-sm transition-colors has-[button[aria-expanded=true]]:border-primary/30">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={panelId}
-        onClick={onToggle}
-        className="flex w-full items-start gap-2.5 rounded-2xl p-3 text-left transition-colors hover:bg-muted/50 focus-visible:focus-ring"
-      >
-        {header}
-        <ChevronDown
-          className={cn(
-            "mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
-            expanded && "rotate-180"
-          )}
-          aria-hidden="true"
-        />
-        <span className="sr-only">{expanded ? t("hideDetail") : t("showDetail")}</span>
-      </button>
-
-      {expanded && (
-        <div id={panelId} className="space-y-3 border-t border-border px-3 pt-3 pb-4 sm:pl-9">
-          {call.summary?.summary && <p className="leading-relaxed text-foreground">{call.summary.summary}</p>}
-          {call.quote && <QuoteDetail quote={call.quote} t={t} />}
-          {call.missed && <p className="text-foreground">{t(`missed.reason.${call.missedReason ?? "paused"}`)}</p>}
-          {call.summary?.followUp && (
-            <p className="flex items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 text-foreground">
-              <ListChecks className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>
-                <span className="font-medium">{t("todo")}</span>
-                {call.summary.followUp}
-              </span>
-            </p>
-          )}
-          {call.summary?.callerName && call.fromNumber && (
-            <p className="text-xs text-muted-foreground">
-              {t("number")}
-              <span className="tabular-nums">{formatFrenchPhone(call.fromNumber)}</span>
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {call.fromNumber && (
-              <a href={`tel:${call.fromNumber}`} className={buttonVariants({ size: "sm" })}>
-                <Phone aria-hidden="true" data-icon="inline-start" />
-                {t("callBack")}
-              </a>
-            )}
-            <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={toggleHandled}>
-              {handled ? (
-                <>
-                  <RotateCcw aria-hidden="true" data-icon="inline-start" />
-                  {t("reopen")}
-                </>
-              ) : (
-                <>
-                  <Check aria-hidden="true" data-icon="inline-start" />
-                  {t("markHandled")}
-                </>
+    <li className={cn("rounded-lg transition-colors", expanded && "bg-muted/40")}>
+      <div className="flex">
+        {hasDetail ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            onClick={onToggle}
+            className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg px-2 py-3 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:focus-ring active:bg-muted active:duration-0"
+          >
+            {header}
+            <ChevronDown
+              className={cn(
+                "mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+                expanded && "rotate-180"
               )}
-            </Button>
-          </div>
-          {!call.missed && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-expanded={showTranscript}
-              onClick={() => setShowTranscript((value) => !value)}
-            >
-              {showTranscript ? t("transcript.hide") : t("transcript.show")}
-            </Button>
-            {showTranscript && (
-              <div className="mt-3">
-                <Transcript clientServiceId={clientServiceId} callId={call.id} />
-              </div>
-            )}
-          </div>
+              aria-hidden="true"
+            />
+            <span className="sr-only">{expanded ? t("hideDetail") : t("showDetail")}</span>
+          </button>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-start gap-2.5 px-2 py-3 text-sm">{header}</div>
+        )}
+      </div>
+
+      {/* Le détail se déplie depuis sa ligne, au rythme du chevron (200 ms,
+          sans rebond) ; transition CSS, donc interruptible : un second clic
+          repart de la hauteur affichée. « Réduire les animations » garde un
+          simple fondu. Replié, il est inerte (ni focus ni lecteur d'écran). */}
+      {hasDetail && (
+        <div
+          id={panelId}
+          inert={!expanded}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-opacity",
+            expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="space-y-3 px-2 pt-1 pb-4 text-sm sm:pl-8.5">
+              {call.summary?.summary && <p className="leading-relaxed text-foreground">{call.summary.summary}</p>}
+              {call.quote && <QuoteDetail quote={call.quote} t={t} />}
+              {call.missed && <p className="text-foreground">{t(`missed.reason.${call.missedReason ?? "paused"}`)}</p>}
+              {call.summary?.followUp && (
+                <p className="flex items-start gap-2 rounded-lg bg-attention/10 px-3 py-2 text-foreground">
+                  <ListChecks className="mt-0.5 size-4 shrink-0 text-attention" aria-hidden="true" />
+                  <span>
+                    <span className="font-medium">{t("todo")}</span>
+                    {call.summary.followUp}
+                  </span>
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {callBackLink}
+                <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={toggleHandled}>
+                  {handled ? (
+                    <>
+                      <RotateCcw aria-hidden="true" data-icon="inline-start" />
+                      {t("reopen")}
+                    </>
+                  ) : (
+                    <>
+                      <Check aria-hidden="true" data-icon="inline-start" />
+                      {t("markHandled")}
+                    </>
+                  )}
+                </Button>
+                {!call.missed && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={showTranscript}
+                    onClick={() => setShowTranscript((value) => !value)}
+                  >
+                    {showTranscript ? t("transcript.hide") : t("transcript.show")}
+                  </Button>
+                )}
+              </div>
+              {showTranscript && <Transcript clientServiceId={clientServiceId} callId={call.id} />}
+            </div>
+          </div>
         </div>
       )}
     </li>
   );
 }
 
-export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
+// Appels regroupés par jour (heure de Paris), du plus récent au plus ancien :
+// la liste arrive déjà triée, on coupe à chaque changement de jour.
+function groupByDay(calls: RecentCall[]): { day: string; calls: RecentCall[] }[] {
+  const groups: { day: string; calls: RecentCall[] }[] = [];
+  for (const call of calls) {
+    const day = parisDayKey(new Date(call.occurredAt));
+    const last = groups.at(-1);
+    if (last?.day === day) last.calls.push(call);
+    else groups.push({ day, calls: [call] });
+  }
+  return groups;
+}
+
+// `initialStatus` : « todo » quand des appels attendent un geste, pour
+// ouvrir la liste sur eux.
+export function CallActivity({
+  clientServiceId,
+  initialStatus = "all",
+}: {
+  clientServiceId: string;
+  initialStatus?: StatusFilter;
+}) {
   const t = useTranslations("Dashboard.calls");
   const labels = useLabels();
   const [data, setData] = useState<CallsResponse | null>(null);
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
-  const [status, setStatus] = useState<StatusFilter>("all");
+  const [status, setStatus] = useState<StatusFilter>(initialStatus);
   const [day, setDay] = useState<string>(ALL_DAYS);
   // Vrai entre un changement de filtre et l'arrivée de la liste filtrée.
   const [filtering, setFiltering] = useState(false);
@@ -432,20 +473,18 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
             />
             {t("inProgress", { count: data.inProgress.length })}
           </h3>
-          <ul className="space-y-1.5">
+          <ul className="divide-y divide-border">
             {data.inProgress.map((call) => (
-              <li
-                key={call.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-sm"
-              >
+              <li key={call.id} className="flex items-center justify-between gap-2 px-2 py-2.5 text-sm">
                 <span className="flex items-center gap-2">
-                  <PhoneCall
-                    className="size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  {call.fromNumber ? formatFrenchPhone(call.fromNumber) : t("hiddenNumber")}
+                  <PhoneCall className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  {call.fromNumber ? (
+                    <span className="font-mono tabular-nums">{formatFrenchPhone(call.fromNumber)}</span>
+                  ) : (
+                    t("hiddenNumber")
+                  )}
                 </span>
-                <span className="text-xs tabular-nums text-muted-foreground">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {formatElapsed(call.startedAt, t)}
                 </span>
               </li>
@@ -466,9 +505,14 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
                 aria-pressed={status === filter}
                 onClick={() => changeStatus(filter)}
               >
+                {/* « À traiter » = les appels à rappeler : la cloche le
+                    signale, comme le bandeau de la vue d'ensemble. */}
+                {filter === "todo" && <BellRing aria-hidden="true" data-icon="inline-start" />}
                 {t(`filters.${filter}`)}
                 {filter === "todo" && data.pendingCount > 0 && (
-                  <Badge className="ml-0.5 tabular-nums">{data.pendingCount}</Badge>
+                  <Badge variant="attention" className="ml-0.5 tabular-nums">
+                    {data.pendingCount}
+                  </Badge>
                 )}
               </Button>
             ))}
@@ -527,17 +571,26 @@ export function CallActivity({ clientServiceId }: { clientServiceId: string }) {
             )}
           </div>
         ) : (
-          <ul className={cn("space-y-1.5 transition-opacity", filtering && "opacity-60")} aria-busy={filtering}>
-            {data.recent.map((call) => (
-              <RecentCallItem
-                key={call.id}
-                call={call}
-                clientServiceId={clientServiceId}
-                expanded={expandedIds.has(call.id)}
-                onToggle={() => toggle(call.id)}
-              />
+          <div className={cn("space-y-5 transition-opacity", filtering && "opacity-60")} aria-busy={filtering}>
+            {groupByDay(data.recent).map((group) => (
+              <section key={group.day} aria-labelledby={`calls-day-${group.day}`}>
+                <h3 id={`calls-day-${group.day}`} className="mb-1 px-2 text-xs font-medium text-muted-foreground">
+                  {labels.dayLabel(group.day)}
+                </h3>
+                <ul className="divide-y divide-border">
+                  {group.calls.map((call) => (
+                    <RecentCallItem
+                      key={call.id}
+                      call={call}
+                      clientServiceId={clientServiceId}
+                      expanded={expandedIds.has(call.id)}
+                      onToggle={() => toggle(call.id)}
+                    />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </div>
@@ -554,7 +607,7 @@ function QuoteDetail({ quote, t }: { quote: QuoteRequest; t: CallsT }) {
     [t("quote.details"), quote.details],
   ];
   return (
-    <div className="rounded-xl border border-border px-3 py-2">
+    <div className="border-l-2 border-border pl-3">
       <p className="font-medium text-foreground">{t("quote.title")}</p>
       <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
         {rows

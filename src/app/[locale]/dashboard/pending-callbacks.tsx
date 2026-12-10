@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatFrenchPhone } from "@/lib/phone-format";
-import { BellRing, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { countPendingCallbacks, listPendingCallbacks, type PendingCallback } from "@/lib/call-callbacks";
@@ -99,42 +99,5 @@ export async function PendingCallbacks({ organizationId }: { organizationId: str
         {total > callbacks.length && <p className="mt-3 text-xs text-muted-foreground">{t("others")}</p>}
       </CardContent>
     </Card>
-  );
-}
-
-// Page d'une solution : bandeau de notification en tête, couleur « à
-// traiter », avec les appels à rappeler de cette solution seulement. Rien
-// quand il n'y en a pas.
-export async function ServiceCallbacksBanner({
-  organizationId,
-  clientServiceId,
-}: {
-  organizationId: string;
-  clientServiceId: string;
-}) {
-  const [callbacks, total, t] = await Promise.all([
-    listPendingCallbacks(organizationId, 3, clientServiceId),
-    countPendingCallbacks(organizationId, clientServiceId),
-    getTranslations("Dashboard.overview.callbacks"),
-  ]);
-  if (callbacks.length === 0) return null;
-
-  return (
-    <section
-      aria-labelledby="service-callbacks-title"
-      className="mt-6 rounded-lg border border-attention/40 bg-attention/5 p-4"
-    >
-      <div className="mb-3 flex items-start gap-2.5">
-        <BellRing className="mt-0.5 size-5 shrink-0 text-attention" aria-hidden="true" />
-        <div className="min-w-0">
-          <h2 id="service-callbacks-title" className="font-semibold text-foreground">
-            {t("title")}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t("pending", { count: total })}</p>
-        </div>
-      </div>
-      <CallbackRows callbacks={callbacks} showService={false} t={t} />
-      {total > callbacks.length && <p className="mt-3 text-xs text-muted-foreground">{t("othersBelow")}</p>}
-    </section>
   );
 }
