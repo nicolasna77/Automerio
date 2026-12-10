@@ -48,7 +48,8 @@ entreprise → valider
 - trop d'essais → message de limite (Upstash)
 
 ### Activer une solution
-`/dashboard/services/catalog` → carte → « Activer » →
+`/dashboard/services` → « Ajouter une solution » (fenêtre avec le catalogue ;
+page `/dashboard/services/catalog` pour une première solution) → « Activer » →
 `/dashboard/services/activate/[slug]` : nom, besoin, volume (téléphonie),
 récapitulatif, code promo → « Payer » → Stripe Checkout
 - paiement réussi → retour `?checkout=success` ; `CheckoutNotice` attend le
@@ -82,9 +83,9 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   reste fermée (cookie).
 
 ### Désactiver l'assistant
-Bloc « Assistant » ou interrupteur du tableau → bascule
+Bloc « Assistant » de la page, ou menu « ⋮ » de la ligne dans la liste des solutions → bascule
 - succès → toast, état « Désactivé » ; appels et messages ne reçoivent plus de réponse
-- non responsable → pas d'interrupteur, état affiché
+- non responsable → pas d'interrupteur (ni dans le menu « ⋮ »), état affiché par le badge
 - solution non payée ou hors téléphonie / messagerie → interrupteur absent
 - erreur serveur → toast d'erreur, l'interrupteur revient à l'état réel
 

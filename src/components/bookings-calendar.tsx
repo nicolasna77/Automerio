@@ -166,7 +166,10 @@ export function BookingsCalendar({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
+        {/* Sur mobile, le mois passe au-dessus des flèches pour ne pas se couper.
+            Écart de 6 px : la zone tactile de 44 px des flèches (32 px) ne
+            déborde pas sur « Aujourd'hui ». */}
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             variant="ghost"
@@ -193,7 +196,11 @@ export function BookingsCalendar({
           >
             <ChevronRight aria-hidden="true" />
           </Button>
-          <p className="ml-2 text-sm font-medium text-foreground capitalize">
+          {/* Annoncé aux lecteurs d'écran quand on change de période. */}
+          <p
+            aria-live="polite"
+            className="order-first basis-full text-sm font-medium whitespace-nowrap text-foreground capitalize sm:order-none sm:ml-2 sm:basis-auto"
+          >
             {heading}
           </p>
         </div>

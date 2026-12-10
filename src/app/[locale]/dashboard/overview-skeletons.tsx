@@ -5,21 +5,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function OverviewStatsSkeleton() {
   const t = useTranslations("Dashboard.overview.stats");
   return (
-    <Card role="status" aria-label={t("loading")}>
-      <CardHeader>
-        <Skeleton className="h-5 w-24" />
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="py-3 first:pt-0 sm:px-5 sm:py-0 sm:first:pl-0">
+    // Même grille que StatCards : un titre, puis une carte par chiffre.
+    <div role="status" aria-label={t("loading")} className="@container/stats space-y-3">
+      <Skeleton className="h-5 w-24" />
+      <div className="grid grid-cols-2 gap-3 @3xl/stats:grid-cols-3 [&>*:last-child]:col-span-2 @3xl/stats:[&>*:last-child]:col-span-1">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Card key={i} size="sm">
+            <CardContent>
               <Skeleton className="h-3.5 w-28" />
               <Skeleton className="mt-2 h-8 w-16" />
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
   );
 }
 

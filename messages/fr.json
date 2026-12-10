@@ -1123,10 +1123,8 @@
       "title": "Solutions",
       "description": "Les automatisations que vous avez activées, et où en est chacune.",
       "add": "Ajouter une solution",
-      "tabs": {
-        "label": "Solutions",
-        "mine": "Mes solutions",
-        "catalog": "Catalogue"
+      "addDialog": {
+        "title": "Ajouter une solution"
       },
       "catalog": {
         "firstDescription": "Choisissez votre première automatisation : l'équipe l'installe pour vous.",
@@ -1164,12 +1162,10 @@
         "columns": {
           "service": "Solution",
           "status": "Statut",
-          "price": "Tarif",
           "quota": "Quota"
         },
         "numberLabel": "Numéro : ",
         "seeDetail": ", voir le détail",
-        "noSubscription": "Sans abonnement",
         "paymentFailed": "Le dernier paiement a été refusé. <link>Mettez à jour votre moyen de paiement</link> pour éviter une interruption.",
         "todo": "À faire : ",
         "teamNote": "Note de l'équipe : ",
@@ -1184,12 +1180,16 @@
           "cardOnMessages": "Activé : il répond à vos messages.",
           "cardWaiting": "Activé : il répondra dès la fin de la mise en service.",
           "cardOff": "Désactivé : il ne répond plus. Réactivez-le quand vous voulez.",
-          "on": "Activé",
-          "off": "Désactivé",
           "pausedSince": "En pause depuis le {date}. ",
           "pausedToast": "{name} est en pause : l'assistant ne répond plus.",
           "resumedToast": "{name} est de nouveau en service.",
           "error": "Le changement n'a pas pu être appliqué."
+        },
+        "menu": {
+          "label": "Actions pour « {name} »",
+          "assistant": "Assistant",
+          "assistantOn": "Activé : il répond à vos clients.",
+          "assistantOff": "Désactivé : il ne répond plus."
         }
       }
     },

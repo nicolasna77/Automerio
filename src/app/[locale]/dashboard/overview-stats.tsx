@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getPriceFormatter } from "@/lib/price-format-server";
 import { MessageSquareText, PhoneCall, Wallet, Zap } from "lucide-react";
-import { StatStrip, type Stat } from "@/components/stat-strip";
+import { StatCards, type Stat } from "@/components/stat-strip";
 import { db } from "@/lib/db";
 import { formatEuroAmount, MESSAGING_SERVICE_SLUGS, TELEPHONY_SERVICE_SLUGS } from "@/lib/catalog";
 
@@ -79,5 +79,5 @@ export async function OverviewStats({ organizationId }: { organizationId: string
       : []),
   ];
 
-  return <StatStrip title={t("title")} stats={stats} />;
+  return <StatCards title={t("title")} stats={stats} />;
 }

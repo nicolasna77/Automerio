@@ -6,7 +6,6 @@ import { getCatalog } from "@/lib/get-catalog";
 import { isWaitlistMode } from "@/lib/launch-mode";
 import { PageHeader, PageShell } from "@/components/page-shell";
 import { ServiceCatalogGrid } from "../service-catalog-grid";
-import { SolutionsTabs } from "../solutions-tabs";
 
 export const generateMetadata = titleMetadata("catalog");
 
@@ -30,8 +29,6 @@ export default async function CataloguePage() {
         description={isFirst ? t("catalog.firstDescription") : t("catalog.description")}
         className="mb-6"
       />
-      <SolutionsTabs myCount={activatedCount} />
-
       <section aria-labelledby="catalog-heading">
         <h2 id="catalog-heading" className="sr-only">
           {t("catalog.heading")}
