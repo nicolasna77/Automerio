@@ -227,7 +227,7 @@ export default async function ServiceDetailPage({
             <ServiceActivity activity={activity} channel={isTelephony ? "calls" : "messages"} />
           )}
           {quota && (
-            <dl className="min-w-0 self-center text-sm">
+            <dl className="w-full max-w-sm min-w-0 self-center text-sm @2xl/header:justify-self-center">
               <dt className="text-sm font-semibold text-foreground">
                 {t("summary.quota")}
               </dt>

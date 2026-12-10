@@ -90,8 +90,8 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   appeler, puis « M'appeler ») et la case « Assistant » (responsables) ;
   badge « En pause » sous la description quand l'assistant est désactivé.
 - Sous l'en-tête, alignés sur l'icône : carte « Activité » à gauche et
-  quota de la période (solution active, sans carte), centré en hauteur, à
-  droite ;
+  quota de la période (solution active, sans carte), centré dans sa
+  colonne, à droite ;
   l'un sous l'autre quand la place manque. Activité : onglets 1 jour /
   7 jours / 30 jours (7 jours par défaut), total, courbe heure par heure
   ou jour par jour ; appels reçus (décrochés ou non) ou réponses de
