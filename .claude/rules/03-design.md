@@ -85,8 +85,8 @@ Thème clair et sombre (next-themes).
   (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
   droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
-  quota et bloc Activité (onglets 1 j / 7 j / 30 j, courbe) côte à côte sur
-  toute la largeur, sans carte ; puis appels, calendrier, conversations sur
+  quota (sans carte) et carte Activité (onglets 1 j / 7 j / 30 j, courbe)
+  côte à côte sur toute la largeur ; puis appels, calendrier, conversations sur
   une seule colonne.
 - **Réglages** : onglets à gauche, fiches « libellé / valeur / action ».
 

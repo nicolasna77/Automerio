@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { ACTIVITY_RANGES, type ActivityRange, type ServiceActivity as Activity } from "@/lib/service-activity";
 
 const TIME_ZONE = "Europe/Paris";
 
-// Bloc « Activité » de l'en-tête d'une solution, à côté du quota (sans
-// carte) : onglets 1 jour / 7 jours / 30 jours, le total de la période, puis
+// Carte « Activité » sous l'en-tête d'une solution, à côté du quota : onglets 1 jour / 7 jours / 30 jours, le total de la période, puis
 // une courbe (heure par heure sur un jour, jour par jour sinon).
 // Le graphique est doublé d'un tableau pour les lecteurs d'écran.
 export function ServiceActivity({ activity, channel }: { activity: Activity; channel: "calls" | "messages" }) {
@@ -31,91 +31,95 @@ export function ServiceActivity({ activity, channel }: { activity: Activity; cha
   } satisfies ChartConfig;
 
   return (
-    <section aria-labelledby="service-activity-title" className="min-w-0">
-      <Tabs value={range} onValueChange={(value) => setRange(value as ActivityRange)}>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="service-activity-title" className="text-sm font-semibold text-foreground">
-            {t("title")}
-          </h2>
-          <TabsList aria-label={t("tabsLabel")}>
-            {ACTIVITY_RANGES.map((value) => (
-              <TabsTab key={value} value={value}>
-                {t(`range.${value}`)}
-              </TabsTab>
-            ))}
-          </TabsList>
-        </div>
+    <Card size="sm" className="min-w-0">
+      <CardContent>
+        <section aria-labelledby="service-activity-title">
+          <Tabs value={range} onValueChange={(value) => setRange(value as ActivityRange)}>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 id="service-activity-title" className="text-sm font-semibold text-foreground">
+                {t("title")}
+              </h2>
+              <TabsList aria-label={t("tabsLabel")}>
+                {ACTIVITY_RANGES.map((value) => (
+                  <TabsTab key={value} value={value}>
+                    {t(`range.${value}`)}
+                  </TabsTab>
+                ))}
+              </TabsList>
+            </div>
 
-        {ACTIVITY_RANGES.map((value) => {
-          const buckets = activity[value];
-          const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
-          const data = buckets.map((bucket) => ({ ...bucket, label: slotLabel(bucket.start, value) }));
-          return (
-            <TabsPanel key={value} value={value} className="mt-2">
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-mono text-2xl font-medium tabular-nums text-foreground">
-                  {format.number(total)}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {channel === "calls" ? t("callsUnit", { count: total }) : t("messagesUnit", { count: total })}{" "}
-                  {t(`period.${value}`)}
-                </span>
-              </p>
-              <ChartContainer config={chartConfig} className="mt-2 aspect-auto h-24 w-full" aria-hidden="true">
-                <AreaChart data={data} margin={{ top: 4, right: 20, bottom: 0, left: 20 }}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="label"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={6}
-                    interval={value === "week" ? 0 : value === "day" ? 5 : 6}
-                    className="text-xs"
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent hideIndicator formatter={(count) => countLabel(Number(count))} />}
-                  />
-                  {/* Courbe et surface pleine très claire : pas de dégradé
-                      (DESIGN.md). */}
-                  <Area
-                    dataKey="count"
-                    type="monotone"
-                    stroke="var(--color-count)"
-                    strokeWidth={2}
-                    fill="var(--color-count)"
-                    fillOpacity={0.12}
-                    dot={false}
-                    activeDot={{ r: 3 }}
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ChartContainer>
-              <table className="sr-only">
-                <caption>
-                  {t("title")} {t(`period.${value}`)}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t("slotColumn")}</th>
-                    <th scope="col">{chartConfig.count.label}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data
-                    .filter((slot) => slot.count > 0)
-                    .map((slot) => (
-                      <tr key={slot.start}>
-                        <th scope="row">{slot.label}</th>
-                        <td>{slot.count}</td>
+            {ACTIVITY_RANGES.map((value) => {
+              const buckets = activity[value];
+              const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+              const data = buckets.map((bucket) => ({ ...bucket, label: slotLabel(bucket.start, value) }));
+              return (
+                <TabsPanel key={value} value={value} className="mt-2">
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-mono text-2xl font-medium tabular-nums text-foreground">
+                      {format.number(total)}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {channel === "calls" ? t("callsUnit", { count: total }) : t("messagesUnit", { count: total })}{" "}
+                      {t(`period.${value}`)}
+                    </span>
+                  </p>
+                  <ChartContainer config={chartConfig} className="mt-2 aspect-auto h-24 w-full" aria-hidden="true">
+                    <AreaChart data={data} margin={{ top: 4, right: 20, bottom: 0, left: 20 }}>
+                      <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="label"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={6}
+                        interval={value === "week" ? 0 : value === "day" ? 5 : 6}
+                        className="text-xs"
+                      />
+                      <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent hideIndicator formatter={(count) => countLabel(Number(count))} />}
+                      />
+                      {/* Courbe et surface pleine très claire : pas de dégradé
+                          (DESIGN.md). */}
+                      <Area
+                        dataKey="count"
+                        type="monotone"
+                        stroke="var(--color-count)"
+                        strokeWidth={2}
+                        fill="var(--color-count)"
+                        fillOpacity={0.12}
+                        dot={false}
+                        activeDot={{ r: 3 }}
+                        isAnimationActive={false}
+                      />
+                    </AreaChart>
+                  </ChartContainer>
+                  <table className="sr-only">
+                    <caption>
+                      {t("title")} {t(`period.${value}`)}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t("slotColumn")}</th>
+                        <th scope="col">{chartConfig.count.label}</th>
                       </tr>
-                    ))}
-                </tbody>
-              </table>
-            </TabsPanel>
-          );
-        })}
-      </Tabs>
-    </section>
+                    </thead>
+                    <tbody>
+                      {data
+                        .filter((slot) => slot.count > 0)
+                        .map((slot) => (
+                          <tr key={slot.start}>
+                            <th scope="row">{slot.label}</th>
+                            <td>{slot.count}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </TabsPanel>
+              );
+            })}
+          </Tabs>
+        </section>
+      </CardContent>
+    </Card>
   );
 }

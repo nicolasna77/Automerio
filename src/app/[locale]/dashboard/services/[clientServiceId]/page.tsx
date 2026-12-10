@@ -215,7 +215,7 @@ export default async function ServiceDetailPage({
         </div>
       {/* Sous le titre, sur toute la largeur de l'en-tête (aligné sur
           l'icône) : le quota de la période (une fois la mise en service terminée)
-          et l'activité, sans carte : côte à côte quand
+          et la carte Activité : côte à côte quand
           l'en-tête a la place, l'un sous l'autre sinon. */}
       {(quota || activity) && (
         <div
