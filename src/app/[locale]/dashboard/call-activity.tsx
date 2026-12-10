@@ -275,7 +275,7 @@ function RecentCallItem({
             aria-expanded={expanded}
             aria-controls={panelId}
             onClick={onToggle}
-            className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg px-2 py-3 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:focus-ring"
+            className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg px-2 py-3 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:focus-ring active:bg-muted active:duration-0"
           >
             {header}
             <ChevronDown
@@ -292,48 +292,63 @@ function RecentCallItem({
         )}
       </div>
 
-      {expanded && (
-        <div id={panelId} className="space-y-3 px-2 pt-1 pb-4 text-sm sm:pl-8.5">
-          {call.summary?.summary && <p className="leading-relaxed text-foreground">{call.summary.summary}</p>}
-          {call.quote && <QuoteDetail quote={call.quote} t={t} />}
-          {call.missed && <p className="text-foreground">{t(`missed.reason.${call.missedReason ?? "paused"}`)}</p>}
-          {call.summary?.followUp && (
-            <p className="flex items-start gap-2 rounded-lg bg-attention/10 px-3 py-2 text-foreground">
-              <ListChecks className="mt-0.5 size-4 shrink-0 text-attention" aria-hidden="true" />
-              <span>
-                <span className="font-medium">{t("todo")}</span>
-                {call.summary.followUp}
-              </span>
-            </p>
+      {/* Le détail se déplie depuis sa ligne, au rythme du chevron (200 ms,
+          sans rebond) ; transition CSS, donc interruptible : un second clic
+          repart de la hauteur affichée. « Réduire les animations » garde un
+          simple fondu. Replié, il est inerte (ni focus ni lecteur d'écran). */}
+      {hasDetail && (
+        <div
+          id={panelId}
+          inert={!expanded}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-opacity",
+            expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           )}
-          <div className="flex flex-wrap gap-2">
-            {callBackLink}
-            <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={toggleHandled}>
-              {handled ? (
-                <>
-                  <RotateCcw aria-hidden="true" data-icon="inline-start" />
-                  {t("reopen")}
-                </>
-              ) : (
-                <>
-                  <Check aria-hidden="true" data-icon="inline-start" />
-                  {t("markHandled")}
-                </>
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="space-y-3 px-2 pt-1 pb-4 text-sm sm:pl-8.5">
+              {call.summary?.summary && <p className="leading-relaxed text-foreground">{call.summary.summary}</p>}
+              {call.quote && <QuoteDetail quote={call.quote} t={t} />}
+              {call.missed && <p className="text-foreground">{t(`missed.reason.${call.missedReason ?? "paused"}`)}</p>}
+              {call.summary?.followUp && (
+                <p className="flex items-start gap-2 rounded-lg bg-attention/10 px-3 py-2 text-foreground">
+                  <ListChecks className="mt-0.5 size-4 shrink-0 text-attention" aria-hidden="true" />
+                  <span>
+                    <span className="font-medium">{t("todo")}</span>
+                    {call.summary.followUp}
+                  </span>
+                </p>
               )}
-            </Button>
-            {!call.missed && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-expanded={showTranscript}
-                onClick={() => setShowTranscript((value) => !value)}
-              >
-                {showTranscript ? t("transcript.hide") : t("transcript.show")}
-              </Button>
-            )}
+              <div className="flex flex-wrap gap-2">
+                {callBackLink}
+                <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={toggleHandled}>
+                  {handled ? (
+                    <>
+                      <RotateCcw aria-hidden="true" data-icon="inline-start" />
+                      {t("reopen")}
+                    </>
+                  ) : (
+                    <>
+                      <Check aria-hidden="true" data-icon="inline-start" />
+                      {t("markHandled")}
+                    </>
+                  )}
+                </Button>
+                {!call.missed && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={showTranscript}
+                    onClick={() => setShowTranscript((value) => !value)}
+                  >
+                    {showTranscript ? t("transcript.hide") : t("transcript.show")}
+                  </Button>
+                )}
+              </div>
+              {showTranscript && <Transcript clientServiceId={clientServiceId} callId={call.id} />}
+            </div>
           </div>
-          {showTranscript && <Transcript clientServiceId={clientServiceId} callId={call.id} />}
         </div>
       )}
     </li>

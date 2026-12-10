@@ -94,7 +94,7 @@ Thème clair et sombre (next-themes).
 ## Mouvement
 
 Transitions de couleur et d'opacité (150 ms), ouverture des menus, chargement,
-traits du hero (en pause hors de l'écran), réponse de FAQ qui se déplie,
+traits du hero (en pause hors de l'écran), réponse de FAQ et détail d'un appel qui se déplient (200 ms, depuis leur ligne),
 pastille des onglets de l'accueil qui glisse (200 ms, sans rebond), défilement
 doux vers une section de la même page (lien `/#…`), bouton qui s'enfonce à
 l'appui, menus et panneau du chat qui partent de leur bouton, tiroirs mobiles

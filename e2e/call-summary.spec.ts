@@ -91,7 +91,10 @@ test("un appel traité se lit en résumé, puis en transcription", async ({ page
   await page.waitForTimeout(5_500);
   await expect(call).toHaveAttribute("aria-expanded", "true");
 
-  await page.getByRole("button", { name: "Voir la transcription" }).click();
+  // Les détails repliés restent dans la page (inertes) : on vise celui de
+  // l'appel ouvert.
+  const detail = page.locator(`[id="${await call.getAttribute("aria-controls")}"]`);
+  await detail.getByRole("button", { name: "Voir la transcription" }).click();
   const transcript = page.getByRole("list", { name: "Transcription de l'appel" });
   await expect(transcript).toContainText("Bonjour, j'ai une fuite sous l'évier.");
   await expect(transcript).toContainText("Plomberie Lefèvre, bonjour.");
