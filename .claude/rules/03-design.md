@@ -95,7 +95,7 @@ Thème clair et sombre (next-themes).
   (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
   droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
-  quota (sans carte) et carte Activité (onglets 1 j / 7 j / 30 j, courbe)
+  carte Activité (onglets 1 j / 7 j / 30 j, courbe) puis quota (sans carte)
   côte à côte sur toute la largeur ; puis appels, calendrier, conversations sur
   une seule colonne. Liste des appels sans carte par ligne : filets entre les
   lignes, intertitre par jour, « À rappeler » en couleur attention.
