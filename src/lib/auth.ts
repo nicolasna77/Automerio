@@ -71,6 +71,12 @@ async function loadTeam(organizationId: string): Promise<TeamRow[]> {
 // organization ne disent pas qui modifie ou retire un membre, d'où un crochet
 // global qui lit la session. /organization/delete n'est pas traité ici : il
 // est fermé par `disableOrganizationDeletion` (voir plus bas).
+function withoutLogo<T extends { logo?: unknown }>(organization: T): Omit<T, "logo"> {
+  const data = { ...organization };
+  delete data.logo;
+  return data;
+}
+
 const TEAM_RULE_PATHS = new Set([
   "/organization/update-member-role",
   "/organization/remove-member",
@@ -228,6 +234,11 @@ export const auth = betterAuth({
       // direct à /api/auth/organization/delete les contournerait.
       disableOrganizationDeletion: true,
       organizationHooks: {
+        // L'avatar ne s'écrit que par setOrganizationLogoAction (image
+        // vérifiée, stockée sur Vercel Blob) : une adresse libre envoyée
+        // directement à /api/auth/organization/* est ignorée.
+        beforeCreateOrganization: async ({ organization }) => ({ data: withoutLogo(organization) }),
+        beforeUpdateOrganization: async ({ organization }) => ({ data: withoutLogo(organization) }),
         beforeCreateInvitation: async ({ invitation }) => {
           const inviter = await db.member.findFirst({
             where: { organizationId: invitation.organizationId, userId: invitation.inviterId },

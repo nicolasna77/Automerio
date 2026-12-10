@@ -118,7 +118,10 @@ Priorité : **V1** = indispensable (en production), **Souhaitable**, **Plus tard
 - **V1** Créer et changer d'organisation, inviter des membres, changer un rôle.
 - **V1** Exporter ses données, supprimer son compte.
 - **V1** Demander de l'aide à l'équipe et suivre la réponse.
-- **Souhaitable** Logo et description de l'organisation (PR #182, brouillon).
+- **V1** Mettre une image comme avatar de l'organisation, ou la retirer pour
+  revenir à l'initiale (responsables) ; visible dans le sélecteur
+  d'organisation et sur la page Organisation.
+- **Souhaitable** Description de l'organisation (PR #182, brouillon).
 - **Souhaitable** Page Profil restructurée, photo, sessions actives (PR #184,
   brouillon).
 

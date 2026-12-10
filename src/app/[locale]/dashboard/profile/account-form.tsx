@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { initialsOf } from "@/lib/initials";
+import { resizeImageToDataUrl } from "@/lib/image-resize";
 import { ProfileSection } from "./profile-section";
 
 export type InitialAccount = {
@@ -20,36 +21,6 @@ export type InitialAccount = {
 
 const MAX_AVATAR_FILE_SIZE = 5 * 1024 * 1024;
 const AVATAR_DIMENSION = 256;
-
-// Messages d'erreur internes : l'appelant affiche son propre message.
-function resizeImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(
-          1,
-          AVATAR_DIMENSION / Math.max(img.width, img.height)
-        );
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("canvas-unavailable"));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.onerror = () => reject(new Error("invalid-image"));
-      img.src = reader.result as string;
-    };
-    reader.onerror = () => reject(new Error("unreadable-file"));
-    reader.readAsDataURL(file);
-  });
-}
 
 export function AccountForm({ initialAccount }: { initialAccount: InitialAccount }) {
   const router = useRouter();
@@ -87,7 +58,7 @@ export function AccountForm({ initialAccount }: { initialAccount: InitialAccount
 
     setIsProcessingImage(true);
     try {
-      setImage(await resizeImageToDataUrl(file));
+      setImage(await resizeImageToDataUrl(file, AVATAR_DIMENSION));
     } catch {
       toast.error(t("imageFailed"));
     } finally {

@@ -22,17 +22,17 @@ import { useSwitchOrganization } from "@/hooks/use-switch-organization";
 import type { OrganizationSummary } from "@/lib/organization";
 import { OrganizationCreateDialog } from "./organization-create-dialog";
 import { OrganizationManageDialog } from "./organization-manage-dialog";
-
-function orgInitial(name: string): string {
-  return name.trim().charAt(0).toUpperCase() || "?";
-}
+import { OrganizationAvatar } from "./organization-avatar";
+import type { OrganizationTeam } from "@/lib/organization-team";
 
 export function OrganizationSwitcher({
   active,
   organizations,
+  team,
 }: {
   active: OrganizationSummary;
   organizations: OrganizationSummary[];
+  team: OrganizationTeam;
 }) {
   const { isMobile } = useSidebar();
   const t = useTranslations("Workspace.organization");
@@ -55,12 +55,7 @@ export function OrganizationSwitcher({
                 />
               }
             >
-              <span
-                aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-xs font-semibold text-primary"
-              >
-                {orgInitial(active.name)}
-              </span>
+              <OrganizationAvatar name={active.name} logo={active.logo} className="size-6 text-xs" />
               <span className="flex min-w-0 flex-1 flex-col items-start group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-sm font-medium text-sidebar-foreground">
                   {active.name}
@@ -86,12 +81,11 @@ export function OrganizationSwitcher({
                     className="data-active:bg-accent data-active:text-accent-foreground"
                     onClick={() => handleSwitch(organization.id)}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-primary/15 text-xs font-semibold text-primary"
-                    >
-                      {orgInitial(organization.name)}
-                    </span>
+                    <OrganizationAvatar
+                      name={organization.name}
+                      logo={organization.logo}
+                      className="size-5 rounded-sm text-xs"
+                    />
                     <span className="truncate">{organization.name}</span>
                     {/* L'entreprise active se lit autrement que par la couleur. */}
                     {organization.id === active.id && (
@@ -122,6 +116,7 @@ export function OrganizationSwitcher({
       <OrganizationCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
       <OrganizationManageDialog
         organization={active}
+        team={team}
         canDelete={organizations.length > 1}
         open={manageOpen}
         onOpenChange={setManageOpen}

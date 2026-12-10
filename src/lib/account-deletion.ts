@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { db } from "@/lib/db";
 import { stripeClient } from "@/lib/stripe";
+import { deleteStoredLogos } from "@/lib/organization-logo";
 import { releasePhoneNumber } from "@/lib/twilio";
 
 const organizationsByDeletedUser = new Map<string, string[]>();
@@ -151,11 +152,13 @@ export async function removeOrphanOrganizations(userId: string): Promise<void> {
   organizationsByDeletedUser.delete(userId);
   if (organizationIds.length === 0) return;
 
-  await db.organization.deleteMany({
-    where: {
-      id: { in: organizationIds },
-      members: { none: {} },
-      clientServices: { none: {} },
-    },
-  });
+  const where = {
+    id: { in: organizationIds },
+    members: { none: {} },
+    clientServices: { none: {} },
+  };
+  // Les avatars partent avec les organisations : relus avant l'effacement.
+  const orphans = await db.organization.findMany({ where, select: { logo: true } });
+  await db.organization.deleteMany({ where });
+  await deleteStoredLogos(orphans.map((organization) => organization.logo));
 }

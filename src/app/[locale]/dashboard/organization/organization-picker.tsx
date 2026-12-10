@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { OrganizationAvatar } from "@/components/organization-avatar";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OrganizationCreateDialog } from "@/components/organization-create-dialog";
@@ -25,7 +26,7 @@ export function OrganizationPicker({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Building2 className="size-4 text-muted-foreground" aria-hidden="true" />
+      <OrganizationAvatar name={active.name} logo={active.logo} className="size-6 text-xs" />
       {organizations.length > 1 ? (
         <Select
           value={active.id}
