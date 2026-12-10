@@ -1278,7 +1278,6 @@
       "callBack": "Rappeler",
       "reopen": "Rouvrir",
       "markHandled": "Marquer comme traité",
-      "markHandledLabel": "Marquer comme traité : {label}",
       "loading": "Chargement de l'activité des appels…",
       "inProgress": "{count, plural, one {Appel en cours} other {Appels en cours}}",
       "allDays": "Tous les jours",

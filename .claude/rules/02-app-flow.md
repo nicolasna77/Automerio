@@ -86,8 +86,8 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   Traités (ouvert sur « À traiter »
   quand des appels attendent), sélecteur de jour, appels groupés par jour
   (Aujourd'hui, Hier, puis la date), heure et durée en DM Mono. Ligne : motif,
-  nom et numéro, badges ; un appel à rappeler porte « Rappeler » et « Traité »
-  sans être déplié. Déplié : résumé, devis, « À faire », Rappeler, Marquer
+  nom et numéro, badges (« À rappeler » en couleur attention), sans bouton.
+  Déplié : résumé, devis, « À faire », Rappeler, Marquer
   comme traité / Rouvrir, Voir la transcription.
 - Vide : « aucun appel ce mois-ci », état vide du calendrier, des conversations.
 - Chargement : squelettes (`loading.tsx`).

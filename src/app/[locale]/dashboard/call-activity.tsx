@@ -268,7 +268,7 @@ function RecentCallItem({
 
   return (
     <li className={cn("rounded-lg transition-colors", expanded && "bg-muted/40")}>
-      <div className="flex flex-col sm:flex-row sm:items-center">
+      <div className="flex">
         {hasDetail ? (
           <button
             type="button"
@@ -289,23 +289,6 @@ function RecentCallItem({
           </button>
         ) : (
           <div className="flex min-w-0 flex-1 items-start gap-2.5 px-2 py-3 text-sm">{header}</div>
-        )}
-        {/* Appel à rappeler : les deux gestes sur la ligne, sans la déplier. */}
-        {needsCallback && !expanded && (
-          <div className="flex shrink-0 gap-2 pb-3 pl-8.5 sm:pr-2 sm:pb-0 sm:pl-0">
-            {callBackLink}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={toggleHandled}
-              aria-label={t("markHandledLabel", { label: title })}
-            >
-              <Check aria-hidden="true" data-icon="inline-start" />
-              {t("handled")}
-            </Button>
-          </div>
         )}
       </div>
 
