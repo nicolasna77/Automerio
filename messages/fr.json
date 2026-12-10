@@ -16,7 +16,7 @@
     "adminUsers": "Utilisateurs",
     "calendar": "Calendrier",
     "help": "Aide",
-    "organization": "Organisation",
+    "organization": "Organisations",
     "dashboard": "Tableau de bord",
     "payments": "Paiements",
     "profile": "Mon profil",
@@ -1915,14 +1915,12 @@
       }
     },
     "organization": {
-      "title": "Organisation",
+      "title": "Organisations",
       "you": "Vous : {role}",
       "description": "Les personnes qui ont accès aux solutions de cette entreprise. Un collaborateur consulte et configure ; un responsable peut en plus résilier, payer et gérer l'équipe.",
-      "settings": "Réglages",
-      "team": "Équipe",
       "alone": {
         "title": "Vous êtes seul sur cette entreprise",
-        "manager": "Invitez un collègue depuis « Réglages », onglet Membres. Il suivra les appels et la configuration, sans accès aux paiements.",
+        "manager": "Invitez un collègue depuis les réglages de l'organisation (menu « ⋮ » de sa ligne), onglet Membres. Il suivra les appels et la configuration, sans accès aux paiements.",
         "member": "Un responsable peut inviter d'autres personnes à rejoindre cette entreprise."
       },
       "pending": "Invitations en attente",
@@ -1959,9 +1957,20 @@
         "failed": "L'annulation a échoué.",
         "waiting": "Invitation envoyée, en attente de réponse. Expire le {date}"
       },
-      "picker": {
-        "label": "Entreprise affichée",
-        "create": "Nouvelle entreprise"
+      "teamOf": "Équipe de {name}",
+      "list": {
+        "title": "Vos organisations",
+        "description": "Chaque organisation est une entreprise, avec ses solutions et son équipe. Ouvrez celle à afficher, modifiez-la ou créez-en une.",
+        "label": "Vos organisations",
+        "create": "Créer une organisation",
+        "active": "Affichée",
+        "members": "{count, plural, one {# membre} other {# membres}}",
+        "services": "{count, plural, =0 {aucune solution} one {# solution} other {# solutions}}",
+        "open": "Ouvrir",
+        "menu": "Actions pour {name}",
+        "edit": "Modifier",
+        "view": "Voir les réglages",
+        "delete": "Supprimer"
       }
     },
     "profile": {

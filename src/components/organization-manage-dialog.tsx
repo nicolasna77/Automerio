@@ -39,20 +39,24 @@ import type { OrganizationTeam } from "@/lib/organization-team";
 const MAX_SOURCE_BYTES = 5 * 1024 * 1024;
 const AVATAR_SIZE = 256;
 
-// Réglages de l'organisation active, ouverts depuis le sélecteur de la barre
-// latérale : avatar et nom (onglet Général), équipe et invitations (onglet
+// Réglages d'une organisation, ouverts depuis le sélecteur de la barre
+// latérale ou la liste de la page Organisations : avatar et nom (onglet Général), équipe et invitations (onglet
 // Membres), suppression. L'équipe vient du layout : après chaque action,
 // router.refresh() la relit et la fenêtre se met à jour sans se fermer.
 export function OrganizationManageDialog({
   organization,
   team,
   canDelete,
+  deleteBlockedReason,
   open,
   onOpenChange,
 }: {
   organization: OrganizationSummary;
   team: OrganizationTeam;
   canDelete: boolean;
+  // Pourquoi la suppression est impossible ; par défaut, la dernière
+  // organisation à garder.
+  deleteBlockedReason?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -87,7 +91,12 @@ export function OrganizationManageDialog({
                 canEdit={team.canManage}
               />
               {team.myRole === "owner" && (
-                <DeleteSection organization={organization} canDelete={canDelete} onDeleted={() => onOpenChange(false)} />
+                <DeleteSection
+                  organization={organization}
+                  canDelete={canDelete}
+                  blockedReason={deleteBlockedReason}
+                  onDeleted={() => onOpenChange(false)}
+                />
               )}
             </TabsPanel>
 
@@ -267,32 +276,16 @@ function NameField({ organization, canEdit }: { organization: OrganizationSummar
 function DeleteSection({
   organization,
   canDelete,
+  blockedReason,
   onDeleted,
 }: {
   organization: OrganizationSummary;
   canDelete: boolean;
+  blockedReason?: string | null;
   onDeleted: () => void;
 }) {
-  const router = useRouter();
   const t = useTranslations("Workspace.organization");
-  const tCommon = useTranslations("Common");
-  const [isDeleting, setIsDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-
-  async function handleDelete() {
-    setIsDeleting(true);
-    try {
-      unwrap(await deleteOrganizationAction(organization.id));
-      toast.success(t("deleted", { name: organization.name }));
-      setConfirmDelete(false);
-      onDeleted();
-      router.refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, t("deleteError")));
-    } finally {
-      setIsDeleting(false);
-    }
-  }
 
   return (
     <section aria-labelledby="org-settings-danger" className="space-y-2 border-t border-border pt-5">
@@ -302,22 +295,70 @@ function DeleteSection({
       <Button type="button" variant="destructive" size="sm" disabled={!canDelete} onClick={() => setConfirmDelete(true)}>
         {t("deleteAction")}
       </Button>
-      {!canDelete && <p className="text-xs text-muted-foreground">{t("keepOne")}</p>}
+      {!canDelete && <p className="text-xs text-muted-foreground">{blockedReason ?? t("keepOne")}</p>}
+      <OrganizationDeleteDialog
+        organization={organization}
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        onDeleted={onDeleted}
+      />
+    </section>
+  );
+}
 
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteTitle", { name: organization.name })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("deleteDescription")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{tCommon("cancel")}</AlertDialogCancel>
+// Confirmation de suppression, partagée par la fenêtre de réglages et la
+// liste de la page Organisations. `blockedReason` : la suppression est
+// impossible (solutions en cours, dernière organisation) ; la fenêtre le dit
+// et ne propose que de fermer. Le serveur revérifie tout.
+export function OrganizationDeleteDialog({
+  organization,
+  open,
+  onOpenChange,
+  onDeleted,
+  blockedReason = null,
+}: {
+  organization: OrganizationSummary;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
+  blockedReason?: string | null;
+}) {
+  const router = useRouter();
+  const t = useTranslations("Workspace.organization");
+  const tCommon = useTranslations("Common");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    try {
+      unwrap(await deleteOrganizationAction(organization.id));
+      toast.success(t("deleted", { name: organization.name }));
+      onOpenChange(false);
+      onDeleted?.();
+      router.refresh();
+    } catch (err) {
+      toast.error(getErrorMessage(err, t("deleteError")));
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("deleteTitle", { name: organization.name })}</AlertDialogTitle>
+          <AlertDialogDescription>{blockedReason ?? t("deleteDescription")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isDeleting}>{blockedReason ? tCommon("close") : tCommon("cancel")}</AlertDialogCancel>
+          {!blockedReason && (
             <AlertDialogAction variant="destructive" onClick={handleDelete} loading={isDeleting}>
               {isDeleting ? tCommon("deleting") : tCommon("delete")}
             </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </section>
+          )}
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
