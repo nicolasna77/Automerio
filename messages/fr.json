@@ -1283,6 +1283,7 @@
       "allDays": "Tous les jours",
       "dayFilterLabel": "Filtrer par jour",
       "callCount": "{count, plural, one {# appel} other {# appels}}",
+      "dayWithCalls": "{day}, {count, plural, one {# appel} other {# appels}}",
       "updating": "Mise à jour de la liste…",
       "mostRecent": "Les {count} appels les plus récents",
       "inList": "{count, plural, one {# appel} other {# appels}} dans la liste",

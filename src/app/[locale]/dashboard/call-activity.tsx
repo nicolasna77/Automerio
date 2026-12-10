@@ -4,10 +4,13 @@ import { useLabels } from "@/hooks/use-labels";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/toast";
-import { AlertTriangle, BellRing, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarDays, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { unwrap } from "@/lib/action-result";
@@ -517,30 +520,7 @@ export function CallActivity({
               </Button>
             ))}
           </div>
-          <Select
-            value={day}
-            items={[
-              { value: ALL_DAYS, label: t("allDays") },
-              ...data.days.map((entry) => ({ value: entry.day, label: labels.dayLabel(entry.day) })),
-            ]}
-            onValueChange={(next) => changeDay(next ?? ALL_DAYS)}
-          >
-            <SelectTrigger aria-label={t("dayFilterLabel")} size="sm" className="min-w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_DAYS}>{t("allDays")}</SelectItem>
-              {data.days.map((entry) => (
-                <SelectItem key={entry.day} value={entry.day}>
-                  {labels.dayLabel(entry.day)}
-                  <span className="sr-only">, </span>
-                  <span className="ml-auto pl-3 text-xs tabular-nums text-muted-foreground">
-                    {t("callCount", { count: entry.count })}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <CallDayPicker day={day} days={data.days} onChange={changeDay} />
         </div>
 
         <p role="status" className="sr-only">
@@ -594,6 +574,85 @@ export function CallActivity({
         )}
       </div>
     </div>
+  );
+}
+
+// Filtre par jour : un bouton qui ouvre le calendrier. Seuls les jours qui
+// ont des appels (60 derniers jours, heure de Paris) sont choisissables et
+// portent un point ; leur nom lu à voix haute donne le nombre d'appels. Un
+// second clic sur le jour choisi, ou « Tous les jours », retire le filtre.
+function CallDayPicker({
+  day,
+  days,
+  onChange,
+}: {
+  day: string;
+  days: { day: string; count: number }[];
+  onChange: (day: string) => void;
+}) {
+  const t = useTranslations("Dashboard.calls");
+  const labels = useLabels();
+  const [open, setOpen] = useState(false);
+  const counts = new Map(days.map((entry) => [entry.day, entry.count]));
+  // Clés « AAAA-MM-JJ » (jour de Paris) ↔ dates locales du calendrier.
+  const toDate = (key: string) => {
+    const [year, month, date] = key.split("-").map(Number);
+    return new Date(year, month - 1, date);
+  };
+  const toKey = (date: Date) => format(date, "yyyy-MM-dd");
+  const today = toDate(parisDayKey(new Date()));
+  const selected = day === ALL_DAYS ? undefined : toDate(day);
+  // Ouvert sur le jour choisi, sinon sur le mois du dernier appel.
+  const lastDay = days.reduce<string | null>((latest, entry) => (latest === null || entry.day > latest ? entry.day : latest), null);
+
+  function choose(next: string) {
+    onChange(next);
+    setOpen(false);
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button type="button" variant="outline" size="sm" className="min-w-44 justify-start font-normal">
+            <CalendarDays className="text-muted-foreground" aria-hidden="true" data-icon="inline-start" />
+            <span className="sr-only">{t("dayFilterLabel")} : </span>
+            {day === ALL_DAYS ? t("allDays") : labels.dayLabel(day)}
+          </Button>
+        }
+      />
+      <PopoverContent className="w-auto p-0" align="end">
+        <Calendar
+          mode="single"
+          locale={fr}
+          selected={selected}
+          defaultMonth={selected ?? (lastDay ? toDate(lastDay) : today)}
+          startMonth={new Date(today.getFullYear(), today.getMonth() - 2, 1)}
+          endMonth={today}
+          disabled={(date) => !counts.has(toKey(date))}
+          modifiers={{ hasCalls: days.map((entry) => toDate(entry.day)) }}
+          modifiersClassNames={{
+            hasCalls:
+              "relative after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']",
+          }}
+          labels={{
+            labelDayButton: (date) => {
+              const count = counts.get(toKey(date));
+              const label = format(date, "EEEE d MMMM", { locale: fr });
+              return count ? t("dayWithCalls", { day: label, count }) : label;
+            },
+          }}
+          onSelect={(date) => choose(date ? toKey(date) : ALL_DAYS)}
+        />
+        {day !== ALL_DAYS && (
+          <div className="border-t border-border p-2">
+            <Button type="button" variant="ghost" size="sm" className="w-full" onClick={() => choose(ALL_DAYS)}>
+              {t("allDays")}
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
