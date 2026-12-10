@@ -213,8 +213,8 @@ export default async function ServiceDetailPage({
           </div>
         </div>
       {/* Sous le titre, sur toute la largeur de l'en-tête (aligné sur
-          l'icône) : le quota de la période (une fois la mise en service terminée)
-          et la carte Activité : côte à côte quand
+          l'icône) : la carte Activité, puis le quota de la période (une fois la
+          mise en service terminée) : côte à côte quand
           l'en-tête a la place, l'un sous l'autre sinon. */}
       {(quota || activity) && (
         <div
@@ -223,6 +223,9 @@ export default async function ServiceDetailPage({
             quota && activity ? "@2xl/header:grid-cols-2" : "max-w-md",
           )}
         >
+          {activity && (
+            <ServiceActivity activity={activity} channel={isTelephony ? "calls" : "messages"} />
+          )}
           {quota && (
             <dl className="min-w-0 self-center text-sm">
               <dt className="text-sm font-semibold text-foreground">
@@ -248,9 +251,6 @@ export default async function ServiceDetailPage({
                 />
               </dd>
             </dl>
-          )}
-          {activity && (
-            <ServiceActivity activity={activity} channel={isTelephony ? "calls" : "messages"} />
           )}
         </div>
       )}
