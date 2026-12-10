@@ -69,6 +69,21 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   `?calendar=error`, alerte rouge
 - compte Meta déjà relié ailleurs → `?instagram=in-use`, alerte dédiée
 
+### Vue d'ensemble (`/dashboard`)
+- De haut en bas : alertes (paiement refusé, forfait presque consommé),
+  chiffres du mois, « Vos solutions », « Activité des 30 derniers jours »,
+  dépenses des 6 derniers mois.
+- « Vos solutions » : une solution avec des appels à rappeler porte la
+  pastille « N appels à rappeler » (cloche, couleur attention) ; la ligne
+  ouvre la solution, dont les appels s'ouvrent sur « À traiter ». Même
+  pastille sur `/dashboard/services`.
+- Activité : appels reçus (décrochés ou non) et réponses de l'assistant,
+  onglets 1 jour / 7 jours / 30 jours (7 par défaut) et courbe, comme sur
+  la page d'une solution ; puis, sur 30 jours, ce que l'assistant a fait des
+  appels décrochés et les heures des appels ; chaque carte selon les
+  solutions du client ; zéro ou phrase vide quand rien n'est arrivé.
+- Première visite, aucune solution : les trois étapes pour démarrer.
+
 ### Suivre une solution (page `/dashboard/services/[id]`)
 - En-tête : nom, description, bouton « Réglages » et menu « ⋮ » en haut à
   droite. Le menu porte « Tester votre assistant » (fenêtre : numéro à

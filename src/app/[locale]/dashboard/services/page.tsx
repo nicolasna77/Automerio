@@ -10,6 +10,7 @@ import { getMySubscriptions, quotasByService } from "@/lib/subscriptions";
 import { toMyServiceDTO } from "../get-my-service";
 import { CheckoutNotice } from "../checkout-notice";
 import { MyServices } from "../my-services";
+import { pendingCallbacksByService } from "@/lib/call-callbacks";
 import { PageHeader, PageShell } from "@/components/page-shell";
 import { getCatalog } from "@/lib/get-catalog";
 import { isWaitlistMode } from "@/lib/launch-mode";
@@ -31,7 +32,7 @@ export default async function PrestationsPage({
     getLabels(),
   ]);
 
-  const [clientServices, subscriptions, canManage, services] = await Promise.all([
+  const [clientServices, subscriptions, canManage, services, callbacks] = await Promise.all([
     db.clientService.findMany({
       where: { organizationId: organization.id },
       include: { service: true },
@@ -40,6 +41,7 @@ export default async function PrestationsPage({
     getMySubscriptions(organization.id),
     canManageOrganization(organization.id),
     getCatalog(),
+    pendingCallbacksByService(organization.id),
   ]);
   const catalog = services.filter((s) => s.category === "COMMUNICATION");
   const myServices: MyServiceDTO[] = clientServices.map(toMyServiceDTO);
@@ -89,7 +91,7 @@ export default async function PrestationsPage({
         </div>
       )}
 
-      <MyServices items={myServices} quotas={quotas} canManage={canManage} />
+      <MyServices items={myServices} quotas={quotas} callbacks={callbacks} canManage={canManage} />
     </PageShell>
   );
 }

@@ -1070,25 +1070,29 @@
         "loading": "Chargement des chiffres…",
         "repliesThisMonth": "Réponses envoyées ce mois-ci"
       },
-      "callbacks": {
-        "title": "Appels à rappeler",
-        "pending": "{count, plural, one {Un appel attend un geste de votre part.} other {# appels attendent un geste de votre part.}}",
-        "hiddenNumber": "Numéro masqué",
-        "callBack": "Rappeler",
-        "others": "Les autres se trouvent sur la page de chaque solution.",
-        "markHandled": "Traité",
-        "markHandledLabel": "Marquer comme traité : {label}",
-        "updateError": "L'appel n'a pas pu être mis à jour.",
-        "missedTitle": "Appel non décroché",
-        "missedReason": {
-          "paused": "L'assistant était en pause. L'appelant a reçu un SMS s'il appelait d'un mobile.",
-          "quota": "Le forfait du mois était atteint. L'appelant a reçu un SMS s'il appelait d'un mobile."
-        }
-      },
       "services": {
         "title": "Vos solutions",
         "seeAll": "Tout voir",
         "seeDetail": ", voir le détail"
+      },
+      "activity": {
+        "title": "Activité",
+        "loading": "Chargement de l'activité",
+        "period": "30 derniers jours",
+        "calls": "Appels reçus",
+        "replies": "Réponses de l'assistant",
+        "outcomes": {
+          "title": "Ce que l'assistant a fait",
+          "empty": "Aucun appel décroché sur les 30 derniers jours."
+        },
+        "hours": {
+          "title": "Heures des appels",
+          "series": "Appels",
+          "peak": "Heure la plus chargée : {from} h – {to} h",
+          "hourLabel": "{hour} h",
+          "hourRow": "{hour} h : {count, plural, one {# appel} other {# appels}}",
+          "empty": "Aucun appel sur les 30 derniers jours."
+        }
       },
       "spend": {
         "series": "Dépense",
@@ -1185,7 +1189,8 @@
           "assistantOn": "Activé : il répond à vos clients.",
           "assistantOff": "Désactivé : il ne répond plus.",
           "testCall": "Tester votre assistant"
-        }
+        },
+        "callbacks": "{count, plural, one {# appel à rappeler} other {# appels à rappeler}}"
       }
     },
     "checkout": {

@@ -13,10 +13,27 @@ const TIME_ZONE = "Europe/Paris";
 // Carte « Activité » sous l'en-tête d'une solution, à côté du quota : onglets 1 jour / 7 jours / 30 jours, le total de la période, puis
 // une courbe (heure par heure sur un jour, jour par jour sinon).
 // Le graphique est doublé d'un tableau pour les lecteurs d'écran.
-export function ServiceActivity({ activity, channel }: { activity: Activity; channel: "calls" | "messages" }) {
+// Reprise telle quelle dans la vue d'ensemble, pour toute l'organisation :
+// `title` et `headingId` y distinguent les cartes appels et réponses.
+export function ServiceActivity({
+  activity,
+  channel,
+  title,
+  headingId = "service-activity-title",
+  headingLevel = "h2",
+}: {
+  activity: Activity;
+  channel: "calls" | "messages";
+  title?: string;
+  headingId?: string;
+  // h3 sous le titre « Activité » de la vue d'ensemble.
+  headingLevel?: "h2" | "h3";
+}) {
+  const Heading = headingLevel;
   const t = useTranslations("Dashboard.service.activitySummary");
   const format = useFormatter();
   const [range, setRange] = useState<ActivityRange>("week");
+  const heading = title ?? t("title");
 
   const slotLabel = (start: number, current: ActivityRange) =>
     current === "day"
@@ -33,12 +50,12 @@ export function ServiceActivity({ activity, channel }: { activity: Activity; cha
   return (
     <Card size="sm" className="min-w-0">
       <CardContent>
-        <section aria-labelledby="service-activity-title">
+        <section aria-labelledby={headingId}>
           <Tabs value={range} onValueChange={(value) => setRange(value as ActivityRange)}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <h2 id="service-activity-title" className="text-sm font-semibold text-foreground">
-                {t("title")}
-              </h2>
+              <Heading id={headingId} className="text-sm font-semibold text-foreground">
+                {heading}
+              </Heading>
               <TabsList aria-label={t("tabsLabel")}>
                 {ACTIVITY_RANGES.map((value) => (
                   <TabsTab key={value} value={value}>
@@ -64,7 +81,7 @@ export function ServiceActivity({ activity, channel }: { activity: Activity; cha
                     </span>
                   </p>
                   <ChartContainer config={chartConfig} className="mt-2 aspect-auto h-24 w-full" aria-hidden="true">
-                    <AreaChart data={data} margin={{ top: 4, right: 20, bottom: 0, left: 20 }}>
+                    <AreaChart accessibilityLayer={false} data={data} margin={{ top: 4, right: 20, bottom: 0, left: 20 }}>
                       <CartesianGrid vertical={false} strokeDasharray="3 3" />
                       <XAxis
                         dataKey="label"
@@ -95,7 +112,7 @@ export function ServiceActivity({ activity, channel }: { activity: Activity; cha
                   </ChartContainer>
                   <table className="sr-only">
                     <caption>
-                      {t("title")} {t(`period.${value}`)}
+                      {heading} {t(`period.${value}`)}
                     </caption>
                     <thead>
                       <tr>

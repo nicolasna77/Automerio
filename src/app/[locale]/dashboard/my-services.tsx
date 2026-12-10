@@ -29,10 +29,13 @@ type StatusFilter = ClientServiceStatus | "all";
 export function MyServices({
   items,
   quotas,
+  callbacks,
   canManage,
 }: {
   items: MyServiceDTO[];
   quotas: Record<string, QuotaState>;
+  // Appels à rappeler par solution : pastille sur la ligne.
+  callbacks: Record<string, number>;
   canManage: boolean;
 }) {
   const t = useTranslations("Dashboard.services.list");
@@ -164,7 +167,7 @@ export function MyServices({
           }
         />
       ) : (
-        <SolutionsTable items={filtered} quotas={quotas} canManage={canManage} />
+        <SolutionsTable items={filtered} quotas={quotas} callbacks={callbacks} canManage={canManage} />
       )}
     </section>
   );

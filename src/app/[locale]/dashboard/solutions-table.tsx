@@ -9,11 +9,13 @@ import type { QuotaState } from "./quota-meter";
 export function SolutionsTable({
   items,
   quotas,
+  callbacks,
   canManage,
   showPaymentIssues = true,
 }: {
   items: MyServiceDTO[];
   quotas: Record<string, QuotaState>;
+  callbacks: Record<string, number>;
   canManage: boolean;
   showPaymentIssues?: boolean;
 }) {
@@ -40,6 +42,7 @@ export function SolutionsTable({
             key={item.clientServiceId}
             item={item}
             quota={quotas[item.clientServiceId] ?? null}
+            callbacks={callbacks[item.clientServiceId] ?? 0}
             canManage={canManage}
             showPaymentIssue={showPaymentIssues}
           />
