@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-3xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:focus-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-3xl border border-transparent px-2 py-0.5 text-[13px]/4 font-medium whitespace-nowrap transition-colors focus-visible:focus-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
@@ -12,7 +12,11 @@ const badgeVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         // À traiter : un rappel, une action qui attend le client (DESIGN.md).
-        attention: "bg-attention/10 text-attention dark:bg-attention/20 [a]:hover:bg-attention/20",
+        // En clair, texte assombri (30 % de --foreground) : --attention seul
+        // sur son fond teinté tombe sous 4,5:1 (WCAG 1.4.3) ; en sombre, il
+        // passe tel quel.
+        attention:
+          "bg-attention/10 text-[color-mix(in_oklab,var(--attention),var(--foreground)_30%)] dark:bg-attention/20 dark:text-attention [a]:hover:bg-attention/20",
         destructive:
           "bg-destructive/10 text-destructive focus-visible:outline-destructive dark:bg-destructive/20 [a]:hover:bg-destructive/20",
         outline:

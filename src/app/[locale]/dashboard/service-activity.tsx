@@ -53,7 +53,7 @@ export function ServiceActivity({
         <section aria-labelledby={headingId}>
           <Tabs value={range} onValueChange={(value) => setRange(value as ActivityRange)}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <Heading id={headingId} className="text-sm font-semibold text-foreground">
+              <Heading id={headingId} className="text-base font-semibold text-foreground">
                 {heading}
               </Heading>
               <TabsList aria-label={t("tabsLabel")}>
