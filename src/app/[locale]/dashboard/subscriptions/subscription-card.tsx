@@ -58,7 +58,8 @@ export function SubscriptionCard({
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <div className="flex min-w-0 items-start gap-3">
+        {/* Sur mobile, le prix passe sous le nom : le titre garde toute la largeur. */}
+        <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2">
           <ServiceGlyph
             slug={subscription.serviceSlug}
             className="mt-0.5 size-5 shrink-0 text-muted-foreground"
@@ -79,7 +80,10 @@ export function SubscriptionCard({
               <p className="text-sm text-muted-foreground">{subscription.serviceName}</p>
             )}
           </div>
-          <MonthlyPrice cents={subscription.monthlyPriceCents} className="shrink-0 text-right" />
+          <MonthlyPrice
+            cents={subscription.monthlyPriceCents}
+            className="ml-8 basis-full sm:ml-0 sm:basis-auto sm:shrink-0 sm:text-right"
+          />
         </div>
       </CardHeader>
 

@@ -123,6 +123,22 @@ export function ServiceConfigurationForm({
     if (target) setActiveId(target);
   }, []);
 
+  // Sur mobile, les onglets défilent à l'horizontale : l'onglet ouvert (par
+  // l'ancre, un clic ou les flèches) est ramené dans la partie visible.
+  useEffect(() => {
+    if (!activeId) return;
+    // Défilement de la seule rangée d'onglets : scrollIntoView ferait aussi
+    // sauter la page à la verticale.
+    const tab = document.getElementById(`${activeId}-tab-mobile`);
+    const list = tab?.parentElement;
+    if (!tab?.offsetParent || !list) return;
+    const margin = 16;
+    const box = list.getBoundingClientRect();
+    const rect = tab.getBoundingClientRect();
+    if (rect.left < box.left + margin) list.scrollLeft -= box.left + margin - rect.left;
+    else if (rect.right > box.right - margin) list.scrollLeft += rect.right - (box.right - margin);
+  }, [activeId]);
+
   useEffect(() => {
     if (!isDirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -262,7 +278,7 @@ export function ServiceConfigurationForm({
       className={cn(
         orientation === "vertical"
           ? "hidden space-y-0.5 lg:sticky lg:top-24 lg:block"
-          : "-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:hidden"
+          : "-mx-4 mb-4 flex gap-1 overflow-x-auto overscroll-x-contain border-b border-border px-4 sm:-mx-6 sm:px-6 lg:hidden"
       )}
     >
       {sections.map((section, index) => {

@@ -53,7 +53,11 @@ export function HeaderBreadcrumbs({
           return (
             <li
               key={`${item.label}-${index}`}
-              className={cn("min-w-0 items-center gap-1.5", isLast ? "flex" : "hidden md:flex")}
+              // Les parents n'apparaissent que là où la barre a la place de les
+              // montrer (sur tablette, la barre latérale ouverte la rétrécit
+              // déjà) ; plafonnés, un nom de solution très long se tronque
+              // sans repousser la page courante.
+              className={cn("min-w-0 items-center gap-1.5", isLast ? "flex" : "hidden max-w-48 lg:flex")}
             >
               {item.href && !isLast ? (
                 <Link
