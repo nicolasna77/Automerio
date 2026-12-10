@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { CalendarClock, CreditCard, Layers, Wallet } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { StatStrip, type Stat } from "@/components/stat-strip";
+import { StatCards, type Stat } from "@/components/stat-strip";
 import { EmptyState } from "@/components/empty-state";
 import { requireActiveOrganization } from "@/lib/organization";
 import { formatDate, formatEuroAmount } from "@/lib/catalog";
@@ -95,7 +95,7 @@ export default async function AbonnementsPage() {
         />
       ) : (
         <div className="space-y-8">
-          <StatStrip stats={stats} />
+          <StatCards stats={stats} />
 
           {running.length > 0 && (
             <section aria-labelledby="active-subscriptions" className="space-y-3">
