@@ -83,8 +83,9 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
 - Pas encore active → frise Payé / En configuration / Actif.
 - Appels reçus, calendrier, conversations selon le type de solution.
 - Appels reçus : filtres Tous / À traiter (cloche : les appels à rappeler) /
-  Traités (ouvert sur « À traiter »
-  quand des appels attendent), sélecteur de jour, appels groupés par jour
+  Traités (ouvert sur « À traiter » quand des appels attendent) ; filtre par
+  jour en calendrier (seuls les jours avec appels se choisissent, marqués d'un
+  point ; « Tous les jours » le retire) ; appels groupés par jour
   (Aujourd'hui, Hier, puis la date), heure et durée en DM Mono. Ligne : motif,
   nom et numéro, badges (« À rappeler » en couleur attention), sans bouton.
   Déplié : résumé, devis, « À faire », Rappeler, Marquer
