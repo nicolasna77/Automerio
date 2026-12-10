@@ -219,8 +219,10 @@ export default async function ServiceDetailPage({
       {(quota || activity) && (
         <div
           className={cn(
-            "mt-5 grid items-start gap-x-12 gap-y-5",
-            quota && activity ? "@2xl/header:grid-cols-2" : "max-w-md",
+            "mt-5 grid items-start gap-x-8 gap-y-5",
+            // Le quota garde sa largeur (24rem au plus), la carte Activité
+            // prend tout le reste : pas de vide entre les deux.
+            quota && activity ? "@2xl/header:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]" : "max-w-md",
           )}
         >
           {quota && (
