@@ -21,6 +21,8 @@ import type { MyServiceDTO } from "@/lib/catalog";
 import { cancelService } from "./actions";
 import { ResumeCheckoutButton } from "./resume-checkout-button";
 import { ServiceSettingsButton } from "./service-settings-button";
+import { ServiceRowMenu } from "./service-row-menu";
+import { TestCallDialog } from "./test-call-card";
 
 // Résiliation d'une solution, après confirmation. Elle se fait depuis les
 // réglages (section Abonnement) et la page Abonnements, pas depuis la page de
@@ -76,7 +78,20 @@ export function CancelServiceButton({
   );
 }
 
-export function ServiceDetailActions({ item }: { item: MyServiceDTO }) {
+// En-tête d'une solution : reprise du paiement, « Réglages », puis le menu
+// « ⋮ » avec l'interrupteur de l'assistant (responsables, solution qui se
+// met en pause).
+export function ServiceDetailActions({
+  item,
+  pausable,
+  testCall,
+}: {
+  item: MyServiceDTO;
+  pausable: boolean;
+  // Appel d'essai proposé (téléphonie en service, démonstration configurée).
+  testCall: boolean;
+}) {
+  const [testCallOpen, setTestCallOpen] = useState(false);
   const canResume = item.status === "PENDING_PAYMENT" || item.status === "CANCELED";
 
   return (
@@ -88,6 +103,16 @@ export function ServiceDetailActions({ item }: { item: MyServiceDTO }) {
         />
       )}
       <ServiceSettingsButton item={item} labeled />
+      <ServiceRowMenu
+        item={item}
+        pausable={pausable}
+        paused={item.pausedAt !== null}
+        withSettings={false}
+        onTestCall={testCall ? () => setTestCallOpen(true) : undefined}
+      />
+      {testCall && (
+        <TestCallDialog clientServiceId={item.clientServiceId} open={testCallOpen} onOpenChange={setTestCallOpen} />
+      )}
     </div>
   );
 }

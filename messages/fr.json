@@ -1175,12 +1175,6 @@
         "quotaOver": "+{units} hors forfait",
         "noQuota": "Pas de forfait pour cette solution",
         "pause": {
-          "switch": "Assistant en service : {name}",
-          "cardTitle": "Assistant",
-          "cardOnCalls": "Activé : il décroche vos appels.",
-          "cardOnMessages": "Activé : il répond à vos messages.",
-          "cardWaiting": "Activé : il répondra dès la fin de la mise en service.",
-          "cardOff": "Désactivé : il ne répond plus. Réactivez-le quand vous voulez.",
           "pausedSince": "En pause depuis le {date}. ",
           "pausedToast": "{name} est en pause : l'assistant ne répond plus.",
           "resumedToast": "{name} est de nouveau en service.",
@@ -1190,7 +1184,8 @@
           "label": "Actions pour « {name} »",
           "assistant": "Assistant",
           "assistantOn": "Activé : il répond à vos clients.",
-          "assistantOff": "Désactivé : il ne répond plus."
+          "assistantOff": "Désactivé : il ne répond plus.",
+          "testCall": "Tester votre assistant"
         }
       }
     },
@@ -1511,24 +1506,29 @@
         "title": "Connexion à l'agenda impossible",
         "description": "Réessayez depuis la carte Mise en service, ou contactez-nous si le problème persiste."
       },
-      "stats": {
-        "title": "Activité des 30 derniers jours",
-        "description": "Ce que votre assistant a traité, et quand vos clients appellent.",
-        "empty": "Aucun appel sur les 30 derniers jours. Les chiffres apparaîtront avec les premiers appels.",
-        "total": "Appels reçus",
-        "booked": "Avec rendez-vous ou commande",
-        "outOfHours": "Hors horaires d'ouverture",
-        "byHourTitle": "Appels par heure",
-        "busiest": "Heure la plus chargée : {from} h – {to} h.",
-        "hour": "{hour} h",
-        "hourColumn": "Heure",
+      "activitySummary": {
+        "title": "Activité",
+        "tabsLabel": "Période de l'activité",
+        "range": {
+          "day": "1 jour",
+          "week": "7 jours",
+          "month": "30 jours"
+        },
+        "period": {
+          "day": "sur les dernières 24 heures",
+          "week": "sur les 7 derniers jours",
+          "month": "sur les 30 derniers jours"
+        },
         "calls": "Appels",
-        "callsCount": "{count, plural, one {# appel} other {# appels}}",
-        "reasonsTitle": "Motifs les plus fréquents"
+        "messages": "Réponses",
+        "callsUnit": "{count, plural, one {appel reçu} other {appels reçus}}",
+        "messagesUnit": "{count, plural, one {réponse de l'assistant} other {réponses de l'assistant}}",
+        "callsCount": "{count, plural, =0 {Aucun appel} one {# appel} other {# appels}}",
+        "messagesCount": "{count, plural, =0 {Aucune réponse} one {# réponse} other {# réponses}}",
+        "slotColumn": "Créneau"
       },
       "teamNote": "Note de l'équipe Automerio",
       "bookings": "Rendez-vous et commandes reçus",
-      "aside": "Abonnement",
       "calls": "Appels reçus",
       "instagramError": {
         "title": "Connexion à Instagram impossible",

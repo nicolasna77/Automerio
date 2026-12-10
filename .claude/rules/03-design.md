@@ -57,8 +57,8 @@ Thème clair et sombre (next-themes).
 - **Formulaire** : un `Label` par champ ; erreur sous le champ (`aria-invalid`,
   `aria-describedby`) et focus sur le champ.
 - **Interrupteur de l'assistant** : case cochable « Assistant » dans le menu
-  « ⋮ » de la ligne (liste des solutions), l'état écrit dessous ; poignée à
-  coche / croix (bloc Assistant).
+  « ⋮ » de la ligne (liste des solutions) et de l'en-tête d'une solution,
+  l'état écrit dessous.
 - **États vides** : `EmptyState`, une phrase qui dit quoi faire.
 - **Icônes** : lucide-react uniquement, 16 px dans le texte, 20 px en tête de bloc.
   Aucun emoji. Logos officiels pour WhatsApp, Messenger, Instagram, Google.
@@ -84,8 +84,10 @@ Thème clair et sombre (next-themes).
   menu « ⋮ » (réglages, assistant). Le tableau suit sa propre largeur
   (requête de conteneur), pas celle de l'écran ; trop étroit, il s'empile.
 - **Page d'une solution** : en-tête (nom, description, « Réglages » en haut à
-  droite), quota et bloc Assistant côte à côte, sans carte, puis activité ; colonne
-  latérale seulement pour l'appel d'essai.
+  droite, menu « ⋮ » avec l'appel d'essai en fenêtre et l'assistant), puis
+  quota et bloc Activité (onglets 1 j / 7 j / 30 j, courbe) côte à côte sur
+  toute la largeur, sans carte ; puis appels, calendrier, conversations sur
+  une seule colonne.
 - **Réglages** : onglets à gauche, fiches « libellé / valeur / action ».
 
 ## Mouvement

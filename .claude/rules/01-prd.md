@@ -75,7 +75,8 @@ Priorité : **V1** = indispensable (en production), **Souhaitable**, **Plus tard
   présenté par l'opérateur, jamais un numéro dicté), annule ou déplace dans
   l'agenda relié, et l'appelant reçoit un SMS. Un rendez-vous annulé
   disparaît du calendrier.
-- **V1** Passer un appel d'essai à sa propre solution.
+- **V1** Passer un appel d'essai à sa propre solution (menu « ⋮ » de la
+  page, fenêtre où saisir son numéro).
 - **V1** Envoyer un SMS à l'appelant : confirmation d'un rendez-vous ou d'une
   commande pris au téléphone, puis rappel la veille du rendez-vous. Réglage
   « SMS à vos clients » par solution, activé par défaut.
@@ -98,9 +99,9 @@ Priorité : **V1** = indispensable (en production), **Souhaitable**, **Plus tard
 - **V1** Voir les appels reçus avec transcription, motif, résumé et suite à
   donner ; marquer un appel traité.
 - **V1** Voir les rendez-vous dans un calendrier.
-- **V1** Voir l'activité des 30 derniers jours d'une solution téléphonique :
-  appels reçus, part avec rendez-vous ou commande, part hors horaires,
-  appels par heure, motifs les plus fréquents.
+- **V1** Voir l'activité d'une solution sur 1 jour, 7 jours ou 30 jours :
+  appels reçus (téléphonie) ou réponses de l'assistant (messagerie), en
+  total et en courbe.
 - **V1** Lire les conversations, reprendre la main, répondre soi-même (dans les
   24 h du dernier message du contact, règle Meta).
 - **V1** Suivre le quota de la période ; accepter ou refuser le dépassement ;
