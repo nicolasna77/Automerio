@@ -34,6 +34,7 @@ import { exchangeMetaEmbeddedSignupCode } from "@/lib/meta";
 import { fetchManagedPage, subscribePageToApp } from "@/lib/messenger";
 import { whatsAppNumberBelongsToToken } from "@/lib/meta-accounts";
 import { sendServiceCanceledEmail } from "@/lib/email/notifications";
+import { notifyEach, organizationManagers } from "@/lib/organization-recipients";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sealSecret } from "@/lib/secret-box";
 import { readCalcomAccount } from "@/lib/scheduling/calcom";
@@ -824,10 +825,7 @@ export async function cancelService(clientServiceId: string) {
   return runAction(async () => {
     const [userId, clientService] = await Promise.all([
       requireUserId(),
-      db.clientService.findUniqueOrThrow({
-        where: { id: clientServiceId },
-        include: { user: true },
-      }),
+      db.clientService.findUniqueOrThrow({ where: { id: clientServiceId } }),
     ]);
     await requireBillingRoleOn(clientService, userId);
 
@@ -860,13 +858,9 @@ export async function cancelService(clientServiceId: string) {
       },
     });
     await logServiceEvent(clientServiceId, "CANCELED");
-    await sendServiceCanceledEmail(
-      {
-        email: clientService.user.email,
-        name: clientService.user.name,
-        notificationPreferences: clientService.user.notificationPreferences,
-      },
-      clientService.name
+    // La résiliation touche la facturation : les responsables sont prévenus.
+    await notifyEach(await organizationManagers(clientService.organizationId), (recipient) =>
+      sendServiceCanceledEmail(recipient, clientService.name)
     );
 
     revalidateDashboard(clientServiceId);

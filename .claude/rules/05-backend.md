@@ -13,6 +13,11 @@ toute nouvelle table ou colonne.
 - Admin : rôle `ADMIN` vérifié dans le layout **et** dans chaque Server Action.
 - Webhooks : signature vérifiée avant toute écriture.
 - Jetons tiers chiffrés (`TOKEN_ENCRYPTION_KEY`, `src/lib/encrypted-fields.ts`).
+- E-mails d'une solution adressés à l'organisation, jamais à la seule personne
+  qui l'a activée (`src/lib/organization-recipients.ts`) : facturation
+  (paiement refusé, résiliation) aux responsables ; mise en service, note de
+  l'équipe, quota, résumé d'appel et bilan à tous les membres ; préférences de
+  notification respectées.
 
 Abréviations des droits : **M** membre de l'organisation, **R** responsable
 (owner, admin de l'organisation), **A** équipe `ADMIN`, **S** système

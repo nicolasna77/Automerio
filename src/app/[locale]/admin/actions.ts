@@ -10,26 +10,27 @@ import {
   sendServiceNoteAddedEmail,
 } from "@/lib/email/notifications";
 import { isUniqueViolation } from "@/lib/meta-connection";
+import { notifyEach, organizationMembers } from "@/lib/organization-recipients";
 import { actionError, runAction } from "@/lib/run-action";
 
 export async function markServiceActive(clientServiceId: string) {
   return runAction(async () => {
     await requireAdmin();
 
-    const clientService = await db.clientService.update({
-      where: { id: clientServiceId },
+    // Seule une solution payée et en cours de configuration se met en service :
+    // le bouton est masqué ailleurs, mais une action ne se fie pas à l'interface.
+    const { count } = await db.clientService.updateMany({
+      where: { id: clientServiceId, status: "CONFIGURING" },
       data: { status: "ACTIVE", activatedAt: new Date() },
-      include: { user: true },
+    });
+    if (count === 0) throw actionError("serviceNotConfiguring");
+    const clientService = await db.clientService.findUniqueOrThrow({
+      where: { id: clientServiceId },
+      select: { id: true, name: true, organizationId: true },
     });
     await logServiceEvent(clientServiceId, "ACTIVATED");
-    await sendServiceActivatedEmail(
-      {
-        email: clientService.user.email,
-        name: clientService.user.name,
-        notificationPreferences: clientService.user.notificationPreferences,
-      },
-      clientService.name,
-      clientService.id
+    await notifyEach(await organizationMembers(clientService.organizationId), (recipient) =>
+      sendServiceActivatedEmail(recipient, clientService.name, clientService.id)
     );
 
     revalidatePath("/admin");
@@ -45,19 +46,12 @@ export async function updateServiceNote(clientServiceId: string, note: string) {
     const clientService = await db.clientService.update({
       where: { id: clientServiceId },
       data: { adminNote: trimmed || null },
-      include: { user: true },
+      select: { id: true, name: true, organizationId: true },
     });
     if (trimmed) {
       await logServiceEvent(clientServiceId, "NOTE_ADDED", trimmed);
-      await sendServiceNoteAddedEmail(
-        {
-          email: clientService.user.email,
-          name: clientService.user.name,
-          notificationPreferences: clientService.user.notificationPreferences,
-        },
-        clientService.name,
-        clientService.id,
-        trimmed
+      await notifyEach(await organizationMembers(clientService.organizationId), (recipient) =>
+        sendServiceNoteAddedEmail(recipient, clientService.name, clientService.id, trimmed)
       );
     }
 

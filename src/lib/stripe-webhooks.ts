@@ -8,6 +8,7 @@ import { logServiceEvent } from "@/lib/service-events";
 import { sendPaymentFailedEmail, sendServiceCanceledEmail } from "@/lib/email/notifications";
 import { billFinalOverage, billOverageOnInvoice } from "@/lib/overage-billing";
 import { CLEARED_META_CONNECTION } from "@/lib/meta-connection";
+import { notifyEach, organizationManagers } from "@/lib/organization-recipients";
 
 function idOf(ref: string | { id: string } | null | undefined): string | null {
   if (!ref) return null;
@@ -67,7 +68,7 @@ async function flagPaymentFailure(invoice: Stripe.Invoice) {
       paymentFailedAt: null,
       status: { in: ["CONFIGURING", "ACTIVE"] },
     },
-    include: { user: { select: { email: true, name: true } } },
+    select: { id: true, name: true, organizationId: true },
   });
 
   for (const clientService of affected) {
@@ -80,7 +81,11 @@ async function flagPaymentFailure(invoice: Stripe.Invoice) {
       "PAYMENT_FAILED",
       await eventMessage("paymentFailed")
     );
-    await sendPaymentFailedEmail(clientService.user, clientService.name);
+    // Paiement refusé : les responsables de la facturation, pas seulement
+    // la personne qui a activé la solution.
+    await notifyEach(await organizationManagers(clientService.organizationId), (recipient) =>
+      sendPaymentFailedEmail(recipient, clientService.name)
+    );
   }
 }
 
@@ -101,9 +106,7 @@ async function clearPaymentFailure(invoice: Stripe.Invoice) {
 async function endSubscription(subscriptionId: string) {
   const affected = await db.clientService.findMany({
     where: { stripeSubscriptionId: subscriptionId, status: { not: "CANCELED" } },
-    include: {
-      user: { select: { email: true, name: true, notificationPreferences: true } },
-    },
+    select: { id: true, name: true, organizationId: true, externalPhoneNumberSid: true },
   });
   if (affected.length === 0) return;
 
@@ -130,7 +133,9 @@ async function endSubscription(subscriptionId: string) {
   });
   for (const clientService of affected) {
     await logServiceEvent(clientService.id, "CANCELED");
-    await sendServiceCanceledEmail(clientService.user, clientService.name);
+    await notifyEach(await organizationManagers(clientService.organizationId), (recipient) =>
+      sendServiceCanceledEmail(recipient, clientService.name)
+    );
   }
 }
 
