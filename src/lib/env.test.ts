@@ -144,6 +144,22 @@ describe("production", () => {
   it("signale une limitation de débit limitée à une instance sans Upstash", () => {
     expect(inspectEnv(production()).warnings.join(" ")).toContain("Upstash");
   });
+
+  it("signale des SMS coupés : téléphonie configurée sans expéditeur", () => {
+    const warnings = (env: Record<string, string | undefined>) => inspectEnv(production(env)).warnings.join(" ");
+    expect(warnings({ TWILIO_ACCOUNT_SID: "AC123" })).toContain("TWILIO_SMS_SENDER est manquante");
+    expect(warnings({ TWILIO_ACCOUNT_SID: "AC123", TWILIO_SMS_SENDER: "Automerio" })).not.toContain("TWILIO_SMS_SENDER");
+    expect(warnings({})).not.toContain("TWILIO_SMS_SENDER");
+  });
+});
+
+describe("expéditeur des SMS", () => {
+  it("signale un nom invalide, en production comme ailleurs", () => {
+    for (const sender of ["Plomberie Martin", "Électricité", "12345"]) {
+      expect(inspectEnv(validEnv({ TWILIO_SMS_SENDER: sender })).warnings.join(" ")).toContain("TWILIO_SMS_SENDER");
+    }
+    expect(inspectEnv(validEnv({ TWILIO_SMS_SENDER: "Automerio" })).warnings).toEqual([]);
+  });
 });
 
 describe("connexion Google", () => {

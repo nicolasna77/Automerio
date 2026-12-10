@@ -39,10 +39,21 @@ describe("smsSender", () => {
 });
 
 describe("sendSms", () => {
-  it("n'envoie rien sans expéditeur configuré", async () => {
+  it("n'envoie rien sans expéditeur configuré, et le signale", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("TWILIO_SMS_SENDER", "");
     expect(await sendSms("0612345678", "Bonjour")).toBe(false);
     expect(send).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("TWILIO_SMS_SENDER"));
+    warn.mockRestore();
+  });
+
+  it("ignore sans bruit un numéro qui ne reçoit pas de SMS", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("TWILIO_SMS_SENDER", "Automerio");
+    expect(await sendSms("0412345678", "Bonjour")).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("envoie au format E.164 et tronque un texte trop long", async () => {
