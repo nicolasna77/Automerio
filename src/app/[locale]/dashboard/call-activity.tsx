@@ -4,7 +4,7 @@ import { useLabels } from "@/hooks/use-labels";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/toast";
-import { AlertTriangle, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
+import { AlertTriangle, BellRing, Check, ChevronDown, ListChecks, Phone, PhoneCall, PhoneIncoming, PhoneMissed, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -507,6 +507,9 @@ export function CallActivity({
                 aria-pressed={status === filter}
                 onClick={() => changeStatus(filter)}
               >
+                {/* « À traiter » = les appels à rappeler : la cloche le
+                    signale, comme le bandeau de la vue d'ensemble. */}
+                {filter === "todo" && <BellRing aria-hidden="true" data-icon="inline-start" />}
                 {t(`filters.${filter}`)}
                 {filter === "todo" && data.pendingCount > 0 && (
                   <Badge variant="attention" className="ml-0.5 tabular-nums">

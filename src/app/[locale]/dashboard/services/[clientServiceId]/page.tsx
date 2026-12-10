@@ -47,7 +47,6 @@ import {
 import { CONNECTORS_SECTION_ID } from "@/app/[locale]/dashboard/billing-section";
 import { getSubscriptionFor } from "@/lib/subscriptions";
 import { PageBreadcrumbs, PageShell } from "@/components/page-shell";
-import { ServiceCallbacksBanner } from "@/app/[locale]/dashboard/pending-callbacks";
 import { ServiceActivity } from "@/app/[locale]/dashboard/service-activity";
 import { loadServiceActivity } from "@/lib/service-activity-server";
 
@@ -256,12 +255,6 @@ export default async function ServiceDetailPage({
         </div>
       )}
       </header>
-
-      {/* Appels à rappeler de cette solution, en bandeau sous l'en-tête :
-          ce qui attend le client passe avant le reste de la page. */}
-      {isTelephony && (
-        <ServiceCallbacksBanner organizationId={organization.id} clientServiceId={item.clientServiceId} />
-      )}
 
       {suggestsCalendar && (
         <CalendarSuggestion

@@ -81,12 +81,9 @@ numéro, connecter WhatsApp, Messenger, Instagram, agenda)
   ou jour par jour ; appels reçus (décrochés ou non) ou réponses de
   l'assistant ; zéro affiché quand rien n'est arrivé.
 - Pas encore active → frise Payé / En configuration / Actif.
-- Téléphonie avec des appels à rappeler → bandeau « Appels à rappeler » sous
-  l'en-tête (couleur attention), les trois plus récents de cette solution avec
-  « Rappeler » et « Traité » ; disparaît quand tout est traité. La carte de la
-  vue d'ensemble garde ceux de toutes les solutions.
 - Appels reçus, calendrier, conversations selon le type de solution.
-- Appels reçus : filtres Tous / À traiter / Traités (ouvert sur « À traiter »
+- Appels reçus : filtres Tous / À traiter (cloche : les appels à rappeler) /
+  Traités (ouvert sur « À traiter »
   quand des appels attendent), sélecteur de jour, appels groupés par jour
   (Aujourd'hui, Hier, puis la date), heure et durée en DM Mono. Ligne : motif,
   nom et numéro, badges ; un appel à rappeler porte « Rappeler » et « Traité »
