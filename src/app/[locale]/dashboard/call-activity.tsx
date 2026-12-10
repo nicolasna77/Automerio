@@ -230,12 +230,12 @@ function RecentCallItem({
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <span className="font-medium text-foreground">{title}</span>
-          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="font-mono text-[13px] tabular-nums text-muted-foreground">
             {formatTime(call.occurredAt)}
             {!call.missed && ` · ${formatDuration(call.durationSec, t)}`}
           </span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
           {/* Qui a appelé, quand le titre est le motif : le nom, puis le
               numéro (à portée de main pour rappeler). */}
           {hasReason && name && <span>{name}</span>}
@@ -487,7 +487,7 @@ export function CallActivity({
                     t("hiddenNumber")
                   )}
                 </span>
-                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                <span className="font-mono text-[13px] tabular-nums text-muted-foreground">
                   {formatElapsed(call.startedAt, t)}
                 </span>
               </li>
@@ -531,7 +531,7 @@ export function CallActivity({
               : t("inList", { count: data.recent.length })}
         </p>
         {data.truncated && !filtering && (
-          <p className="mb-2 text-xs text-muted-foreground">
+          <p className="mb-2 text-[13px] text-muted-foreground">
             {t("truncatedHint", { count: data.recent.length })}
           </p>
         )}
@@ -554,7 +554,7 @@ export function CallActivity({
           <div className={cn("space-y-5 transition-opacity", filtering && "opacity-60")} aria-busy={filtering}>
             {groupByDay(data.recent).map((group) => (
               <section key={group.day} aria-labelledby={`calls-day-${group.day}`}>
-                <h3 id={`calls-day-${group.day}`} className="mb-1 px-2 text-xs font-medium text-muted-foreground">
+                <h3 id={`calls-day-${group.day}`} className="mb-1 px-2 text-[13px] font-medium text-muted-foreground">
                   {labels.dayLabel(group.day)}
                 </h3>
                 <ul className="divide-y divide-border">

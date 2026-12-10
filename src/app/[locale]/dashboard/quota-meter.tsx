@@ -29,7 +29,7 @@ export function QuotaMeter({
   const inline = variant === "inline";
 
   const usage = (
-    <span className="tabular-nums text-muted-foreground">
+    <span className="font-mono tabular-nums text-muted-foreground">
       {tList.rich("quotaUsage", {
         consumed: format.number(consumedUnits),
         included,
@@ -40,7 +40,7 @@ export function QuotaMeter({
   const ratioLabel = (
     <span
       className={cn(
-        "inline-flex items-center gap-1 font-medium tabular-nums",
+        "inline-flex items-center gap-1 font-mono font-medium tabular-nums",
         over > 0 ? "text-destructive" : nearLimit ? "text-attention" : "text-muted-foreground"
       )}
     >
@@ -85,7 +85,7 @@ export function QuotaMeter({
 
   return (
     <div className="w-full max-w-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs" aria-hidden="true">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]" aria-hidden="true">
         {usage}
         {ratioLabel}
       </div>

@@ -40,7 +40,7 @@ function CardTitle({
   return (
     <Component
       data-slot="card-title"
-      className={cn("font-heading text-base font-medium", className)}
+      className={cn("font-heading text-base font-semibold", className)}
       {...props}
     />
   )

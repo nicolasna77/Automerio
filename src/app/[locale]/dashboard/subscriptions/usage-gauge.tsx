@@ -85,7 +85,7 @@ export function UsageNote({
   const nearLimit = isNearQuota(consumedUnits, cap.includedUnits);
 
   return (
-    <p className={cn("text-xs text-muted-foreground", className)}>
+    <p className={cn("text-[13px] text-muted-foreground", className)}>
       {pausesAtLimit && consumedUnits >= cap.includedUnits ? (
         <span className="font-medium text-destructive">{tOverage("paused")}</span>
       ) : pausesAtLimit && nearLimit ? (
