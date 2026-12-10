@@ -76,7 +76,7 @@ test("un appel traité se lit en résumé, puis en transcription", async ({ page
   await seedSummarizedCall(id);
 
   await page.goto(`/dashboard/services/${id}`);
-  const call = page.getByRole("button", { name: /Fuite sous l'évier, intervention urgente/ });
+  const call = page.getByRole("button", { name: /^Fuite sous l'évier, intervention urgente/ });
   await expect(call).toBeVisible();
   await expect(call).toContainText("Message pris");
   await expect(call).toHaveAttribute("aria-expanded", "false");
@@ -84,7 +84,9 @@ test("un appel traité se lit en résumé, puis en transcription", async ({ page
   await call.click();
   await expect(call).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText("souhaite une intervention aujourd'hui")).toBeVisible();
-  await expect(page.getByText("Rappeler Mme Durand avant 18 h")).toBeVisible();
+  // La suite à donner du détail de l'appel ; le bandeau « Appels à rappeler »
+  // en haut de la page répète la même phrase, sans le « À faire : ».
+  await expect(page.getByText("À faire : Rappeler Mme Durand avant 18 h")).toBeVisible();
 
   await page.waitForTimeout(5_500);
   await expect(call).toHaveAttribute("aria-expanded", "true");
