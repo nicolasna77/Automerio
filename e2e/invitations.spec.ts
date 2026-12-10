@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { db } from "@/lib/db";
 import { CLIENT, CLIENT_STATE } from "./roles";
 
@@ -13,8 +13,21 @@ test.afterEach(async () => {
   await db.invitation.deleteMany({ where: { email: invited } });
 });
 
-test("le responsable invite un collègue, l'invitation reste en attente", async ({ page }) => {
+// Le formulaire d'invitation vit dans la fenêtre « Réglages de
+// l'organisation », onglet Membres (PR #241). Tant que cette PR n'est pas
+// fusionnée, il est encore dans la page : on ouvre la fenêtre seulement si
+// le bouton « Réglages » existe.
+async function openInviteForm(page: Page) {
   await page.goto("/dashboard/organization");
+  const settings = page.getByRole("button", { name: "Réglages", exact: true });
+  if (await settings.isVisible()) {
+    await settings.click();
+    await page.getByRole("dialog").getByRole("tab", { name: /Membres/ }).click();
+  }
+}
+
+test("le responsable invite un collègue, l'invitation reste en attente", async ({ page }) => {
+  await openInviteForm(page);
 
   await page.getByLabel("Adresse e-mail").fill(invited);
   await page.getByRole("button", { name: "Inviter", exact: true }).click();
@@ -28,7 +41,7 @@ test("le responsable invite un collègue, l'invitation reste en attente", async 
 });
 
 test("inviter une personne déjà membre est refusé", async ({ page }) => {
-  await page.goto("/dashboard/organization");
+  await openInviteForm(page);
 
   await page.getByLabel("Adresse e-mail").fill(CLIENT.email);
   await page.getByRole("button", { name: "Inviter", exact: true }).click();
